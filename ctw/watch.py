@@ -39,7 +39,7 @@ def run(cfg=None) -> int:
     except Exception as e:  # noqa: BLE001
         items.append(f"Could not check the CMIP6 catalogue: {e}")
     try:
-        r = C.http().get(cfg["sources"]["esgf_search"], params={"project": "CMIP7", "variable_id": "tasmax", "limit": 0,
+        r = C.http().get(cfg["sources"]["esgf_search"], params={"mip_era": "CMIP7", "variable_id": "tasmax", "limit": 0,   # CMIP7 is tagged by mip_era, not project
                                                                    "format": "application/solr+json"}, timeout=60)
         n = r.json()["response"]["numFound"]
         if n:

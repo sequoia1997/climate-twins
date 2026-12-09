@@ -400,7 +400,7 @@ function head() {
   $("sh-badges").innerHTML = bd;                                              // always visible in the phone sheet header
   const leaf = TREE && TREE.byId[i.id], chain = []; for (let n = leaf && leaf.parent; n && n.rank !== "root"; n = n.parent) chain.unshift(n);
   const lineage = leaf ? `<nav class="lineage" aria-label="Where this organism sits in the tree of life"><button type="button" class="lg" data-k="">Tree of life</button>${chain.map(n => `<span aria-hidden="true">\u203A</span><button type="button" class="lg" data-k="${esc(n.key)}" title="${esc(n.name + " \u00B7 " + (RANK[n.rank] || ""))}">${esc(fname(n.name))}</button>`).join("")}</nav>` : "";
-  const im = i.image, photo = im ? `<figure class="photo"><button type="button" class="zoom" data-photo="${esc(im.file)}" aria-label="Enlarge the photo of ${esc(i.name)}"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(im.file)}?width=520" alt="${esc(i.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>${esc(im.artist)} &middot; <a href="${esc(im.licence_url || im.page)}" rel="noopener">${esc(im.licence)}</a> &middot; <a href="${esc(im.page)}" rel="noopener">Commons</a></figcaption></figure>` : "";
+  const im = i.image, photo = im ? `<figure class="photo"><button type="button" class="zoom" data-photo="${esc(im.file)}" aria-label="Enlarge the photo of ${esc(i.name)}"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(im.file)}?width=500" alt="${esc(i.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>${esc(im.artist)} &middot; <a href="${esc(im.licence_url || im.page)}" rel="noopener">${esc(im.licence)}</a> &middot; <a href="${esc(im.page)}" rel="noopener">Commons</a></figcaption></figure>` : "";
   $("sp-head").innerHTML = `${photo}<h2>${esc(i.name)}</h2><p class="small" style="margin:0 0 4px"><i>${esc(i.sci)}</i> &middot; ${esc(gname(i.group))}${i.season ? " &middot; breeding-season fit" : ""}${i.kind === "crop" ? " &middot; crop" : ""}</p>
   ${lineage}<p class="badges">${bd}</p>`;
   $("reliab").innerHTML = `<dl class="checks"><dt>${esc(T.short.split(": ")[0])}</dt><dd>${esc(T.long)}</dd><dt>Future map</dt><dd>${esc(F.long)}</dd><dt>Records used</dt><dd>${esc(i.kind === "crop" ? "Places where the crop is recorded." : i.range_basis === "native" ? "Records inside the organism\u2019s known native range." : "Every recorded location, including places it has been introduced to.")}</dd></dl><p class="small">${esc(i.wording[0].toUpperCase() + i.wording.slice(1))}.</p>`;
@@ -748,7 +748,7 @@ $("fbform").addEventListener("submit", sendFeedback); $("fbcancel").onclick = ()
 // ---- photo: tap the picture to see it larger, tap again (or Esc) to put it back
 function openPhoto(i, im) {
   const d = $("photodlg"), img = $("photoimg");
-  img.alt = i.name; img.src = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(im.file)}?width=1400`;
+  img.alt = i.name; img.src = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(im.file)}?width=1280`;
   $("photocap").innerHTML = `${esc(i.name)} &middot; ${esc(im.artist)} &middot; <a href="${esc(im.licence_url || im.page)}" rel="noopener">${esc(im.licence)}</a> &middot; <a href="${esc(im.page)}" rel="noopener">Commons</a>`;
   d.showModal(); d.tabIndex = -1; d.focus({ preventScroll: true });
 }

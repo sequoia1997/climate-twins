@@ -165,7 +165,7 @@ geonames = "https://download.geonames.org/export/dump/cities500.zip"
 geonames_admin1 = "https://download.geonames.org/export/dump/admin1CodesASCII.txt"
 natural_earth = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries_lakes.geojson"
 sealevel_zip = "https://zenodo.org/records/5914710/files/ar6-regional-confidence.zip?download=1"
-esgf_search = "https://esgf.ceda.ac.uk/esg-search/search"
+esgf_search = "https://esgf-node.ornl.gov/esgf-1-5-bridge"   # CEDA's esg-search was retired in 2026; this bridge answers the same queries
 
 [gates]
 # The yearly rebuild opens a pull request. These thresholds decide whether it is labelled "routine"
