@@ -2,7 +2,7 @@
 
 **Will your town feel like somewhere else one day?** Climate Twins is a free, non-commercial educational site with two halves:
 
-- **Places** ([climatetwins.org](https://climatetwins.org)): pick a town in North America or one of 800 major cities worldwide, and an arrow
+- **Places** ([climatetwins.org](https://climatetwins.org)): pick one of 790 places in North America or 1,596 cities worldwide, and an arrow
   points to the place whose climate *today* best matches the climate yours is projected to have around 2050 or 2100, under four emissions
   scenarios. Similarity is measured as sigma dissimilarity (Mahony et al. 2017), the method behind Fitzpatrick & Dunn's 2019 map of 540
   North American cities.
