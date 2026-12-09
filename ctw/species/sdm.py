@@ -43,6 +43,14 @@ class Settings:
 
 
 # --------------------------------------------------------------------------- metrics
+
+def _l1() -> dict:
+    """An L1 (lasso) penalty for LogisticRegression in every scikit-learn version: 1.8 replaced penalty="l1" with
+    l1_ratio=1 and 1.10 removed the penalty argument."""
+    import sklearn
+    major, minor = (int(x) for x in sklearn.__version__.split(".")[:2])
+    return {"l1_ratio": 1.0} if (major, minor) >= (1, 8) else {"penalty": "l1"}
+
 def auc(pos: np.ndarray, neg: np.ndarray) -> float:
     """Area under the ROC curve (Mann-Whitney U), ties count half."""
     if len(pos) == 0 or len(neg) == 0:
@@ -202,7 +210,7 @@ class Maxent(_Model):
         Z = (X - self.mu) / self.sd
         self.knots = [np.quantile(Z[:, j], np.linspace(0.1, 0.9, 7)) for j in range(Z.shape[1])]
         self.span = np.ptp(Z, 0) + 1e-9
-        self.m = LogisticRegression(penalty="l1", solver="liblinear", C=0.08, class_weight="balanced", max_iter=300)
+        self.m = LogisticRegression(solver="liblinear", C=0.08, class_weight="balanced", max_iter=300, **_l1())
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             self.m.fit(self._feat(X), y)
