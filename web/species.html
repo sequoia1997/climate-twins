@@ -278,6 +278,29 @@ details p{font-size:.9rem}
 #place-det>summary{color:var(--ink);font-weight:700;font-size:1.02rem;font-family:var(--font-head)}
 a{color:inherit;text-decoration-color:var(--line)}
 #legend{max-width:min(300px,calc(100% - 24px))}
+
+/* ---- one answer, then depth on request (Dec 2026 redesign; same pattern as Places) ---- */
+.photo{float:none;width:100%;margin:2px 0 14px}
+.photo img{aspect-ratio:16/9;border-radius:14px}
+.photo figcaption{font-size:.68rem;margin-top:5px}
+@media (min-width:900px){.photo{width:100%}}
+#sp-head h2{font:700 1.5rem/1.1 var(--font-head);letter-spacing:-.01em;margin:0 0 2px}
+.twin{margin:14px 0 8px}
+.tw-lead,.tw-tail{margin:0;font-size:.98rem;line-height:1.45;color:var(--muted);max-width:34em}
+.tw-name{margin:6px 0 4px;font:700 clamp(2rem,1.3rem + 2.2vw,2.6rem)/1.04 var(--font-head);letter-spacing:-.022em;color:var(--ink);
+  text-decoration:underline;text-decoration-color:var(--q);text-decoration-thickness:.15em;text-underline-offset:.14em;text-decoration-skip-ink:none}
+.caveat{background:none;border:0;padding:0;margin:14px 0 0;color:var(--muted);font-size:.82rem}
+details.dig{margin:22px 0 4px;border-top:1px solid var(--rule)}
+details.dig>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 2px;font:700 1rem var(--font-head);color:var(--ink)}
+details.dig>summary::-webkit-details-marker{display:none}
+details.dig>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .18s}
+details.dig[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+details.dig>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.dig-in{padding-bottom:6px}
+.dig-in h3{font:700 1rem/1.25 var(--font-head);margin:20px 0 6px}
+.dig-in .card{border:0;border-top:1px solid var(--rule);border-radius:0;padding:10px 0 0;margin:16px 0 0}
+.dig-in .card>summary{font-weight:700}
+@media (prefers-reduced-motion:reduce){details.dig>summary::after{transition:none}}
 </style>
 </head>
 <body>
@@ -311,6 +334,7 @@ a{color:inherit;text-decoration-color:var(--line)}
 
     <hr>
     <div id="sp-head" aria-live="off"></div>
+    <div id="sp-answer" aria-live="off"></div>
     <p class="err" id="sp-err" hidden role="alert">The map files for this organism could not be loaded. Check your connection and pick the organism again.</p>
 
     <div class="ctl"><div class="small" id="l-view">Map shows</div><div class="seg" id="view" role="group" aria-labelledby="l-view"></div></div>
@@ -319,10 +343,11 @@ a{color:inherit;text-decoration-color:var(--line)}
       <div><div class="small" id="l-ssp">Emissions future</div><div class="seg" id="ssp" role="group" aria-labelledby="l-ssp"></div></div>
     </div>
     <p class="small hint" id="ssp-d"></p>
-    <p class="caveat"><strong>Suitable climate, not a forecast</strong> of where it will live. <a href="methods.html#part-organisms">How to read it</a></p>
+    <p class="caveat small"><strong>Suitable climate, not a forecast</strong> of where it will live. <a href="methods.html#part-organisms">How to read it</a></p>
 
+    <details class="dig" id="dig-det"><summary>See the details</summary><div class="dig-in">
     <div id="summary" class="fig" data-view="abs"></div>
-
+      <div id="lineage-slot"></div>
     <details class="card" id="more-det"><summary>More options</summary><div class="inner">
       <div class="ctl"><div class="small" id="l-disp">Dispersal (how far the organism can spread)</div><div class="seg" id="disp" role="group" aria-labelledby="l-disp"></div>
         <div class="small" id="disp-d" style="margin-top:4px"></div></div>
@@ -332,7 +357,6 @@ a{color:inherit;text-decoration-color:var(--line)}
       </div>
       <p class="small"><button type="button" class="linkbtn" id="copylink">Copy link to this view</button> <span id="copied" role="status"></span></p>
     </div></details>
-
     <details class="card" id="learn-det"><summary>About this map and model</summary><div class="inner">
       <h3>How reliable is it?</h3><div id="reliab"></div>
       <h3>How can a map know the future?</h3>
@@ -344,9 +368,13 @@ a{color:inherit;text-decoration-color:var(--line)}
       <h3>Educational use</h3>
       <p>This shows <em>projected climate suitability</em> for <span id="count">&nbsp;</span> organisms, not where they will live. Land use, soils, other species and chance matter too. Not for planting, farming or land decisions. <a href="methods.html#part-organisms">Methods and credits</a>.</p>
     </div></details>
-
     <details class="card" id="place-det"><summary>Which organisms lose or gain climate where you are</summary><div id="place-body"></div></details>
     <details class="textdesc"><summary>Text description of the map</summary><p id="textdesc"></p></details>
+    </div></details>
+
+
+
+
     <p class="foot"><button type="button" class="linkbtn" data-welcome>What is this site?</button></p>
     <p class="small foot"><a href="methods.html#part-organisms">Methods, limitations and credits</a></p>
     <p class="foot"><button type="button" class="fbbtn" data-fb=""><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 13 11H7.5L4.5 13.5V11H3A1.5 1.5 0 0 1 1.5 9.5v-5A1.5 1.5 0 0 1 3 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Send feedback</button></p>

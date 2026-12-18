@@ -400,15 +400,16 @@ function head() {
   $("sh-badges").innerHTML = bd;                                              // always visible in the phone sheet header
   const leaf = TREE && TREE.byId[i.id], chain = []; for (let n = leaf && leaf.parent; n && n.rank !== "root"; n = n.parent) chain.unshift(n);
   const lineage = leaf ? `<nav class="lineage" aria-label="Where this organism sits in the tree of life"><button type="button" class="lg" data-k="">Tree of life</button>${chain.map(n => `<span aria-hidden="true">\u203A</span><button type="button" class="lg" data-k="${esc(n.key)}" title="${esc(n.name + " \u00B7 " + (RANK[n.rank] || ""))}">${esc(fname(n.name))}</button>`).join("")}</nav>` : "";
-  const im = i.image, photo = im ? `<figure class="photo"><button type="button" class="zoom" data-photo="${esc(im.file)}" aria-label="Enlarge the photo of ${esc(i.name)}"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(im.file)}?width=500" alt="${esc(i.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Photo: ${esc(im.artist)}, <a href="${esc(im.licence_url || im.page)}" rel="noopener">${esc(im.licence)}</a>, via <a href="${esc(im.page)}" rel="noopener">Wikimedia Commons</a></figcaption></figure>` : "";
+  const im = i.image, photo = im ? `<figure class="photo"><button type="button" class="zoom" data-photo="${esc(im.file)}" aria-label="Enlarge the photo of ${esc(i.name)}"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(im.file)}?width=500" alt="${esc(i.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Photo: ${esc(artistName(im.artist))}, <a href="${esc(im.licence_url || im.page)}" rel="noopener">${esc(im.licence)}</a>, via <a href="${esc(im.page)}" rel="noopener">Wikimedia Commons</a></figcaption></figure>` : "";
   $("sp-head").innerHTML = `${photo}<h2>${esc(i.name)}</h2><p class="small" style="margin:0 0 4px"><i>${esc(i.sci)}</i>${i.kind === "crop" ? ", a crop" : ""}${i.season ? ". Mapped from breeding-season records" : ""}</p>
-  ${lineage}<p class="badges">${bd}</p>`;
+  <p class="badges">${bd}</p>`;
+  $("lineage-slot").innerHTML = lineage ? `<h3>Where it sits in the tree of life</h3>${lineage}` : "";
   $("reliab").innerHTML = `<dl class="checks"><dt>${esc(T.short.split(": ")[0])}</dt><dd>${esc(T.long)}</dd><dt>Future map</dt><dd>${esc(F.long)}</dd><dt>Records used</dt><dd>${esc(i.kind === "crop" ? "Places where the crop is recorded." : i.range_basis === "native" ? "Records inside the organism\u2019s known native range." : "Every recorded location, including places it has been introduced to.")}</dd></dl><p class="small">${esc(i.wording[0].toUpperCase() + i.wording.slice(1))}.</p>`;
   $("sh-title").textContent = i.name;
   $("sp-head").querySelectorAll(".photo img").forEach(img => img.addEventListener("error", () => img.closest("figure").remove()));   // no photo: no empty frame
   $("sp-head").querySelectorAll(".zoom").forEach(b => b.addEventListener("click", () => openPhoto(i, im)));
   document.querySelectorAll(".relbtn").forEach(b => b.addEventListener("click", () => { const d = $("learn-det"); d.open = true; if (SHEETAPI && SHEETAPI.on && SHEETAPI.state !== "full") SHEETAPI.set("full"); setTimeout(() => $("reliab").scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }), 60); }));
-  $("sp-head").querySelectorAll(".lineage .lg").forEach(b => b.addEventListener("click", () => { S.focus = b.dataset.k; const pd = $("pickdet"); if (pd) pd.open = true; renderResults(); if (pd) pd.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }); }));
+  $("lineage-slot").querySelectorAll(".lineage .lg").forEach(b => b.addEventListener("click", () => { S.focus = b.dataset.k; const pd = $("pickdet"); if (pd) pd.open = true; renderResults(); if (pd) pd.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }); }));
   const dl = i.dois.map(d => `<a href="${esc(d)}" rel="noopener">${esc(d.replace("https://doi.org/", "doi:"))}</a>`).join(", ") || "none recorded";
   $("about").innerHTML = `<dl class="facts"><dt>Internal grade</dt><dd>Tier ${i.tier}, ${esc(i.confidence)} confidence</dd><dt>Cross-validation</dt><dd>${esc(CVK[i.cv_kind] || i.cv_kind || "n/a")}</dd>
     <dt>Cross-validation AUC</dt><dd>${i.skill.auc == null ? "n/a" : i.skill.auc.toFixed(2)}</dd><dt>Records (grid cells)</dt><dd>${i.records.cells == null ? "n/a" : i.records.cells.toLocaleString("en")}</dd>
@@ -428,11 +429,17 @@ function withheldWhy(i, c) {
   const nv = c && c.novel != null ? Math.round(c.novel * 100) : null;
   return `${nv ? "About " + nv + "% of the area" : "Much of the area"} where this organism could live by ${PERLAB()} would have a climate unlike anything in its records, so any number would be a guess. The hatched areas on the map show where.`;
 }
+const artistName = a => String(a || "").replace(/^\s*photo(graph)?\s*(by)?\s*:?\s*/i, "") || "unknown";   // some credits already start "Photo by:"
+function hero(lead, big, tail, colour) {        // the answer as one sentence with its key phrase set large (same pattern as Places)
+  $("sp-answer").innerHTML = `<div class="twin" style="--q:${colour}"><p class="tw-lead">${lead}</p><p class="tw-name">${big}</p>${tail ? `<p class="tw-tail">${tail}</p>` : ""}</div>`;
+}
 function summary() {
   const i = I(), c = cur(), per = PERLAB(), el = $("summary");
   el.dataset.view = S.figview;
+  const when = `${per[0].toUpperCase() + per.slice(1)}, with ${(SSPN[S.ssp] || "").toLowerCase()} emissions`;
   if (!c || c.withheld) {
     const why = i.withheld[S.ssp + "|" + S.per] || "high share of novel climate";
+    hero(`${when}, how much land would suit ${esc(i.name)}?`, "No estimate", "Too much of that future area has a climate unlike anything in its records, so any number would be a guess. The hatched areas on the map show where.", "var(--muted)");
     el.innerHTML = `<div class="stats"><div class="st s-now"><div class="k">Suitable now</div><div class="v">${fmtA(i.area_now_km2)}</div><div class="d">1991–2020</div></div>
       <div class="st s-fut"><div class="k">Suitable by ${per}</div><div class="v">Withheld</div><div class="d">${esc(sspLabel())}</div></div>
       <div class="st s-mat"><div class="k">Change</div><div class="v">Withheld</div><div class="d">&nbsp;</div></div></div>
@@ -447,19 +454,20 @@ function summary() {
   else if (c.shift_km < 40) shift = `<div class="shift"><div><strong>The centre of the range hardly moves</strong> (${Math.round(c.shift_km)} km).</div></div>`;
   else shift = `<div class="shift">${arrowSvg(c.bearing)}<div><strong class="headline">Centre of the range moves about ${Math.round(c.shift_km / 10) * 10} km ${compass(c.bearing)}.</strong><p class="kicker">On the map: the white dot is the centre now, the black dot is the centre ${PERFULL()}. From ${c.c0[0].toFixed(1)}°, ${c.c0[1].toFixed(1)}° to ${c.c1[0].toFixed(1)}°, ${c.c1[1].toFixed(1)}° (area-weighted centre of the suitable climate).</p></div></div>`;
   const maxA = Math.max(c.now, c.fut, 1), maxC = Math.max(c.lost, c.gained, 1);
-  const nm = i.name, grow = ch == null ? "" : ch >= 5 ? `grows by about ${ch}%` : ch <= -5 ? `shrinks by about ${-ch}%` : "stays about the same";
-  const lead = ch == null ? "" : `<p class="answer">${per[0].toUpperCase() + per.slice(1)}, with ${(SSPN[S.ssp] || "").toLowerCase()} emissions, the area with a suitable climate for <strong>${esc(nm)}</strong> ${grow}.</p>`;
-  el.innerHTML = `${lead}<div class="stats">
+  const nm = i.name;
+  if (c.fut <= 0) hero(`${when}, the climate that suits ${esc(nm)} is projected to cover`, "no land at all", S.disp === "none" ? "" : "even if it could spread anywhere", "var(--lost)");
+  else if (ch == null) hero(`${when}, the climate that suits ${esc(nm)} is projected to cover`, fmtA(c.fut), "", "var(--kept)");
+  else hero(`${when}, the climate that suits ${esc(nm)} is projected to cover`, ch >= 5 ? `${ch}% more land` : ch <= -5 ? `${-ch}% less land` : "about the same area", ch >= 5 || ch <= -5 ? "than it does today" : "as it does today", ch >= 5 ? "var(--gained)" : ch <= -5 ? "var(--lost)" : "var(--kept)");
+  el.innerHTML = `<div class="stats">
       <div class="st s-now"><div class="k">Suitable now</div><div class="v">${fmtA(c.now)}</div><div class="d">1991–2020</div></div>
       <div class="st s-fut"><div class="k">Suitable by ${per}</div><div class="v">${fmtA(c.fut)}</div><div class="d">${esc(sspLabel())}</div></div>
       <div class="st s-mat"><div class="k">Change</div><div class="v">${ch == null ? "n/a" : sgn(ch) + "%"}</div><div class="d">${ch == null ? "" : sgn(Math.round((c.fut - c.now) / 1e3)) + " k km²"}</div></div></div>
     ${shift}
-    <details class="deeper"><summary>Where it is lost, kept and gained</summary>
     <div class="figbar"><h4>Where the suitable climate changes</h4><div class="vt" role="group" aria-label="Figure view"><button type="button" data-v="abs" aria-pressed="${S.figview === "abs"}">Values</button><button type="button" data-v="chg" aria-pressed="${S.figview === "chg"}">Change</button></div></div>
     <div class="v-abs" role="group" aria-label="Suitable area now and by ${per}">${bars([["Now", c.now, "var(--kept)", fmtA(c.now)], [per, c.fut, "var(--ink)", fmtA(c.fut)]], maxA, false)}</div>
     <div class="v-chg" role="group" aria-label="Area lost and gained by ${per}">${bars([["Lost", -c.lost, "var(--lost)", MIN + fmtA(c.lost)], ["Gained", c.gained, "var(--gained)", "+" + fmtA(c.gained)], ["Net", c.gained - c.lost, "var(--ink)", (c.gained >= c.lost ? "+" : MIN) + fmtA(Math.abs(c.gained - c.lost))]], maxC, true)}</div>
     <dl class="facts"><dt>Lost (suitable now, not later)</dt><dd>${fmtA(c.lost)}</dd><dt>Kept</dt><dd>${fmtA(c.kept)}</dd><dt>Gained</dt><dd>${fmtA(c.gained)}</dd>
-      <dt>Climate models agreeing on the future area</dt><dd>${c.agree == null ? "n/a" : Math.round(c.agree * 100) + "%"}</dd><dt>Area with novel climate</dt><dd>${c.novel == null ? "n/a" : (c.novel * 100 < 1 ? "<1" : Math.round(c.novel * 100)) + "%"}</dd></dl></details>`;
+      <dt>Climate models agreeing on the future area</dt><dd>${c.agree == null ? "n/a" : Math.round(c.agree * 100) + "%"}</dd><dt>Area with novel climate</dt><dd>${c.novel == null ? "n/a" : (c.novel * 100 < 1 ? "<1" : Math.round(c.novel * 100)) + "%"}</dd></dl>`;
   el.querySelectorAll(".vt button").forEach(b => b.addEventListener("click", () => { S.figview = b.dataset.v; summary(); }));
   const txt = `${i.name}: suitable climate now covers ${fmtA(c.now)}. By ${per} under ${sspLabel()} with ${S.disp} dispersal it covers ${fmtA(c.fut)} (${ch == null ? "n/a" : sgn(ch) + "%"}): ${fmtA(c.lost)} lost, ${fmtA(c.kept)} kept, ${fmtA(c.gained)} gained. ` +
     (c.fut > 0 ? (c.cok === false ? "The centre of the range is not meaningful for a range spread over several regions. " : `The centre moves ${Math.round(c.shift_km)} km ${compass(c.bearing)}. `) : "") + FLAG;
@@ -749,7 +757,7 @@ $("fbform").addEventListener("submit", sendFeedback); $("fbcancel").onclick = ()
 function openPhoto(i, im) {
   const d = $("photodlg"), img = $("photoimg");
   img.alt = i.name; img.src = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(im.file)}?width=1280`;
-  $("photocap").innerHTML = `${esc(i.name)}. Photo: ${esc(im.artist)}, <a href="${esc(im.licence_url || im.page)}" rel="noopener">${esc(im.licence)}</a>, via <a href="${esc(im.page)}" rel="noopener">Wikimedia Commons</a>`;
+  $("photocap").innerHTML = `${esc(i.name)}. Photo: ${esc(artistName(im.artist))}, <a href="${esc(im.licence_url || im.page)}" rel="noopener">${esc(im.licence)}</a>, via <a href="${esc(im.page)}" rel="noopener">Wikimedia Commons</a>`;
   d.showModal(); d.tabIndex = -1; d.focus({ preventScroll: true });
 }
 $("photodlg").addEventListener("click", e => { if (!e.target.closest("a")) $("photodlg").close(); });

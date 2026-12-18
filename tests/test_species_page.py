@@ -95,7 +95,7 @@ async def main():
             if SHOTS: await pg.screenshot(path=str(OUT / f"{name}-maple-change.png"))
             # scenario, period, dispersal, overlays
             await pg.click("#ssp button:nth-child(2)"); await settle(pg, 2)
-            await pg.evaluate("document.getElementById('more-det').open = true")
+            await pg.evaluate("document.getElementById('dig-det').open = true; document.getElementById('more-det').open = true")
             await pg.click("#per button:nth-child(2)"); await pg.click("#disp button:nth-child(2)")
             await pg.check("#o-agree"); await pg.check("#o-novel"); await pg.wait_for_timeout(1000)
             if "km" not in await pg.inner_text("#disp-d"): fails.append(f"{name}: limited-dispersal text has no distance")
@@ -108,7 +108,7 @@ async def main():
             # figure: exactly one view in the flow; a row tap never switches it; the toggle does
             async def fig():
                 return await pg.evaluate("""(() => { const f = document.getElementById('summary'); const vis = s => { const e = f.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; }; return [f.dataset.view, vis('.v-abs'), vis('.v-chg')]; })()""")
-            await pg.evaluate("document.querySelector('#summary details.deeper').open = true")
+            await pg.evaluate("document.getElementById('dig-det').open = true")
             v0 = await fig()
             if v0[1] == v0[2]: fails.append(f"{name}: figure shows {v0}")
             await pg.click("#summary .crow >> nth=0", force=True); await pg.click("#summary .facts dt >> nth=0", force=True)
@@ -129,6 +129,7 @@ async def main():
             await pg.fill("#search", ""); await pg.fill("#search", "kookab"); await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("Enter")
             await settle(pg, 4)
             # kookaburra SSP5-8.5 2081-2100 has withheld numbers
+            await pg.evaluate("document.getElementById('dig-det').open = true")
             t = await pg.inner_text("#summary")
             if "withheld" not in t.lower(): fails.append(f"{name}: withheld numbers not shown for the kookaburra: {t[:120]!r}")
             elif "unlike anything" not in t.lower(): fails.append(f"{name}: withheld reason missing")
@@ -143,7 +144,7 @@ async def main():
             lit2 = sum(n for n, (r_, g_, b_) in (im2.getcolors(maxcolors=1 << 20) or []) if max(r_, g_, b_) - min(r_, g_, b_) > 60)
             if lit2 < 300: fails.append(f"{name}: no data drawn on the repeated world west of the date line ({lit2} coloured px)")
             # place list
-            await pg.evaluate("document.getElementById('place-det').open = true")
+            await pg.evaluate("document.getElementById('dig-det').open = true; document.getElementById('place-det').open = true")
             await pg.wait_for_function("document.querySelectorAll('#place-body ul.pl li').length>0 || document.querySelector('#place-body .answer')", timeout=20000)
             if "of 3 modelled organisms" not in await pg.inner_text("#place-body"): fails.append(f"{name}: place list text missing")
             if SHOTS and w > 500:
@@ -173,7 +174,8 @@ async def main():
                     if await pg.locator("#results li").count() > n0: fails.append(f"{name}: drill-down grew the list")
                     if await pg.locator("#browse .crumb").count() < 2: fails.append(f"{name}: no breadcrumb after drilling down")
                     await pg.locator("#browse .crumb").first.click(); await pg.wait_for_timeout(200)
-            lg = pg.locator("#sp-head .lineage .lg")
+            await pg.evaluate("document.getElementById('dig-det').open = true")
+            lg = pg.locator("#lineage-slot .lineage .lg")
             if not await lg.count(): fails.append(f"{name}: no lineage under the organism name")
             else:
                 await lg.last.click(); await pg.wait_for_timeout(300)
@@ -221,6 +223,7 @@ async def main():
             await pg2.wait_for_function("document.getElementById('busy').innerText.includes('Still loading')", timeout=20000)
             await settle(pg2)
             if await pg2.is_visible("#busy"): fails.append(f"{name}: busy indicator stays after loading")
+            await pg2.evaluate("document.getElementById('dig-det').open = true")
             st = await pg2.inner_text("#summary")
             if "No centre of range is shown" not in st: fails.append(f"{name}: no explanation that the centre is not shown {st[:100]!r}")
             if "moves about" in st: fails.append(f"{name}: centre arrow shown for a centre outside the range")

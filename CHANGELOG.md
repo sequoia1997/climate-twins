@@ -4,6 +4,12 @@ Changes to Climate Twins, newest first. Data updates are added automatically eac
 
 <!-- entries -->
 
+## 18 December 2026: one answer first
+
+- **Each result now opens with a single answer in large type.** Places names your town's climate twin ("most like today's climate in **Conway, SC**"), underlined in its closeness colour from the map. Organisms shows the species photo and how much land its climate is projected to cover ("**16% more land**"), underlined in the map's gained or lost colour.
+- **Everything else is one tap away under "See the details":** the climate comparison, already-happening warming, sea level, confidence and other matches on Places; the figures, family tree, reliability and options on Organisms.
+- **A simpler start:** the Places opening shows only the question, the search box and four places to try. The date and emissions controls appear once a place is picked (on phones they stay in the header bar), and "Request a place" is in the footer.
+
 ## 18 December 2026: one look for both halves
 
 - **The same name and controls on both maps:** Climate Twins appears at the top of Places and Organisms alike, with a short underline in the map's own colour scale. Both pick a date with "When" and "Around 2050 / Around 2100", then an emissions future.

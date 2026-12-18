@@ -432,7 +432,7 @@ function panel(){
   const where=nn.km<12?esc(nn.name):`${Math.round(kmU(nn.km))} ${distU()} from ${esc(nn.name)}`,whereP=nn.km<12?esc(nn.name):`the area ${where}`;
   const selfMatch=km<60,noMatch=bs>=4||(selfMatch&&bs>=2),partial=!noMatch&&bs>=2;
   const dirTxt=`${Math.round(kmU(km))} ${distU()} ${br}`;
-  let h=`<h2>${esc(tt.n)}</h2>`;
+  let h=`<h2>${esc(tt.n)}</h2>`,confH="";
   if(noMatch){
     h+=`<p class="answer"><strong>${PI?"No place on Earth":"No place in North America"} has this climate today.</strong> `+(selfMatch
       ?`In ${WHEN()}, its climate is ${cur.own.toFixed(1)}σ from its own present climate, and nowhere else ${PI?"in the world":"on the continent"} comes closer.</p>`
@@ -442,8 +442,8 @@ function panel(){
   }else{
     h+=partial?`<p class="answer">In ${WHEN()}, only a partial match exists today. The closest is <strong>${where}</strong>, ${dirTxt}.</p>`
       :selfMatch?`<p class="answer">In ${WHEN()}, <strong>no place today is a closer match than ${esc(tt.n)} itself.</strong> It will warm, but its weather already varies so much from year to year that the projected change is small by comparison.</p>`
-      :`<p class="answer">${WHENP()}, ${esc(tt.n)}'s climate is projected to feel most like <strong>${whereP}</strong> does today, ${dirTxt}.</p>`;
-    h+=`<span class="badge ${qc}" title="σ (sigma): difference in units of normal year-to-year swings; under 1σ is as alike as two ordinary years">${ql}</span> <button type="button" class="linkbtn small muted" data-sig title="What does σ mean?">${bs.toFixed(2)}σ, what's that?</button>`+tropNote(bs);
+      :`<div class="twin" style="--q:${RAMP[Math.max(0,Math.min(RAMP.length-1,BOUNDS.findIndex((b,i)=>bs<BOUNDS[i+1])))]}"><p class="tw-lead">${WHENP()}, ${esc(tt.n)}'s climate is projected to be most like today's climate ${nn.km<12?"in":"near"}</p><p class="tw-name">${esc(nn.name)}</p><p class="tw-tail">${dirTxt}${nn.km<12?"":` (${Math.round(kmU(nn.km))} ${distU()} from the town)`}</p></div>`;
+    h+=`<p class="tw-q"><span class="badge ${qc}" title="σ (sigma): difference in units of normal year-to-year swings; under 1σ is as alike as two ordinary years">${ql}</span> <button type="button" class="linkbtn small muted" data-sig title="What does σ mean?">${bs.toFixed(2)}σ, what's that?</button></p>`+tropNote(bs);
     const af=agree/ensN,mAgree=oc<0||od<500;
     let lvl=(af>=0.6&&mAgree)?"high":(af<0.4||(!mAgree&&af<0.6))?"low":"medium";
     /* BEGIN baseline-agreement: independent datasets (ERA5 on all measures, CHIRPS on precipitation, CHELSA on temperature and precipitation)
@@ -468,19 +468,19 @@ function panel(){
     let why=`${agree} of ${ensN} models point to this area`;
     why+=mAgree?(lvl==="high"?", and a second statistical method agrees.":". A second statistical method agrees."):`. A second statistical method picks ${esc(describeCell(oc))}, ${Math.round(kmU(od))} ${distU()} away.`;
     if(lvl==="low")why+=" Treat the arrow as one of several plausible answers, and see the other matches below.";
-    h+=`<details class="conf" data-k="conf"${op("conf")}><summary><strong>Confidence: ${lvl}</strong> <span class="muted">Why?</span></summary><p>${why}${e5line}</p><p class="small">Period and scenario: ${WHEN()}.</p></details>`;
+    confH=`<section class="conf"><h3>Confidence: ${lvl}</h3><p>${why}${e5line}</p><p class="small">Period and scenario: ${WHEN()}.</p></section>`;
   }
-  h+=nexHTML(tt);
-  h+=`<details class="more" data-k="facts"${op("facts")}><summary>More about this result</summary><dl class="facts">
+  const iNex=h.length;h+=nexHTML(tt);
+  const iFacts=h.length;h+=`<details class="more" data-k="facts"${op("facts")}><summary>More about this result</summary><dl class="facts">
   <dt>Change from its own 1991–2020 climate</dt><dd>${cur.own.toFixed(1)}σ</dd>
   <dt>Land area within 2σ (outlined)</dt><dd>${cur.area>=500?Math.round(cur.area*(S.metric?1:0.386102)/1000).toLocaleString()+"k "+(S.metric?"km²":"mi²"):"none"}</dd>
   <dt>Models agreeing within 500 km</dt><dd>${agree} of ${ensN}</dd>
   <dt>Largest city nearby</dt><dd>${esc(city.name)}, ${Math.round(kmU(city.km))} ${distU()}</dd></dl></details>`;
-  if(cur.glob){const g=cur.glob;
+  const iWorld=h.length;if(cur.glob){const g=cur.glob;
     h+=`<section class="world"><h3>Closest matches worldwide</h3><p class="small">Outside the US, Canada and Mexico, at least 300 km apart. Tap one to see it on the map.</p><ol class="sites">`;
     g.sites.forEach((q,i)=>{h+=`<li${S.gsel===i?' style="font-weight:700"':''}><button class="linkbtn" data-g="${i}">${esc(gname(q))}</button> <span class="muted">${q[2].toFixed(2)}σ</span></li>`;});
     h+=`</ol><p class="small">${g.a} of ${g.n} models put their own best worldwide match within 1,000 km of the first site.${g.s>=4?" Even the best worldwide match is poor, so this future climate may be new to the planet.":""} Worldwide comparisons use TerraClimate, a coarser global dataset, for both places.</p>${S.gsel>=0?`<button class="linkbtn small" id="backhome">Back to ${esc(tt.n)}</button>`:""}</section>`;}
-  if(cur.sites.length>1){const li=(s,i)=>`<li${S.cmp===i?' aria-current="true"':''}><button class="linkbtn" data-site="${i}">${esc(describeCell(s).replace(/^near /,""))}</button> <span class="muted">${cur.sig[s].toFixed(2)}σ; ${diffs(s)}</span></li>`;
+  const iSites=h.length;if(cur.sites.length>1){const li=(s,i)=>`<li${S.cmp===i?' aria-current="true"':''}><button class="linkbtn" data-site="${i}">${esc(describeCell(s).replace(/^near /,""))}</button> <span class="muted">${cur.sig[s].toFixed(2)}σ; ${diffs(s)}</span></li>`;
     const n=cur.sites.length-1,k="sites";if(S.cmp>0)OPEN.add(k);
     h+=`<ol class="sites" start="1">${li(cur.sites[0],0)}</ol><details class="moresites" data-k="${k}"${op(k)}><summary>${n} more good match${n>1?"es":""}, at least ${Math.round(kmU(POOLS[PI].sep))} ${distU()} apart</summary><ol class="sites" start="2">${cur.sites.slice(1).map((s,i)=>li(s,i+1)).join("")}</ol><p class="small">Matches under 1σ are about equally good. Tap one to compare it below.</p></details>`;}
   // climate comparison
@@ -489,13 +489,17 @@ function panel(){
   let feat=HAS10&&Pf.kg?{now:[kgNow[cur.t],zoneNow[cur.t],ffpNow[cur.t]],fut:gwlOn()?[gKg[gfo],gZone[gfo],gFfp[gfo]]:[kgFut[fo],zoneFut[fo],ffpFut[fo]],an:[Pf.kg[cc],Pf.zone[cc],Pf.ffp[cc]]}:null;
   let mname=describeCell(cc),mlab=S.cmp?"Match "+(S.cmp+1):"Best match";
   if(S.gsel>=0&&cur.glob){const q=cur.glob.sites[S.gsel];an=q[6];mname=gname(q);mlab="Worldwide match "+(S.gsel+1);if(feat)feat.an=q.length>9?[q[7],q[8],q[9]]:null;}
-  h+=compareHTML(tt.n,tt.lat,now,fu,an,mlab,mname,feat,tt);
+  const iCmp=h.length;h+=compareHTML(tt.n,tt.lat,now,fu,an,mlab,mname,feat,tt);
+  const iModels=h.length;
   // per-model list
   h+=`<details><summary>Each model's best match (${ensN})</summary><div class="tablewrap"><table><thead><tr><th>Model</th><th>Summer highs</th><th>Match</th><th>σ</th></tr></thead><tbody>`;
   const ms=cur.models.slice().sort((a,b)=>a.s-b.s);
   for(const m of ms){const v=toRaw(futVec(cur.t,S.ssp,m.mi));h+=`<tr><td>${esc(D.models[m.mi])}</td><td>${fdT(v[2]-now[2])}</td><td style="text-align:left;padding-left:8px">${esc(describeCell(m.c).replace(/^near /,""))}</td><td>${m.s.toFixed(1)}</td></tr>`;}
   h+=`</tbody></table></div></details>`;
   h+=`<p class="small">Year-to-year variability from ${tt.icv}; ${cur.k} of ${K} components used.${PI?" Present climate from TerraClimate; matches use 0.5° cells (about 55 km).":""}</p>`;
+  { const seg=(a,b)=>h.slice(a,b),hero=seg(0,iNex),nex=seg(iNex,iFacts),facts=seg(iFacts,iWorld),world=seg(iWorld,iSites),sites=seg(iSites,iCmp),cmp=seg(iCmp,iModels),rest=seg(iModels);
+    const other=sites?`<section class="others"><h3>Other good matches</h3>${sites}</section>`:"";
+    h=hero+`<details class="dig" data-k="dig"${op("dig")}><summary>See the details</summary><div class="dig-in">${cmp}${nex}${confH}${other}${world}${facts}${rest}</div></details>`; }
   el.innerHTML=h;
   el.querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{S.gsel=+b.dataset.g;const q=cur.glob.sites[S.gsel];panel();draw();map.flyTo({center:[q[1],q[0]],zoom:4.2,duration:RM?0:1400});}));
   {const bh=el.querySelector("#backhome");if(bh)bh.addEventListener("click",()=>{S.gsel=-1;panel();draw();focusOn();});}
@@ -813,6 +817,7 @@ function reqMiss(q,loading){const el=document.getElementById("reqline");if(!el)r
   el.classList.toggle("miss",!!q);
   el.innerHTML=q?`No place called “${esc(q)}” on the map yet. <button type="button" class="linkbtn" id="reqopen">Request it</button>`:`Don't see your place? <button type="button" class="linkbtn" id="reqopen">Request it</button>`;
   document.getElementById("reqopen").onclick=()=>openReq(q);}
+document.addEventListener("click",e=>{if(e.target.closest("[data-req]"))openReq((document.getElementById("search")||{}).value||"");});
 function openReq(q){const d=document.getElementById("reqdlg"),f=document.getElementById("reqform"),m=document.getElementById("reqmsg");
   f.reset();m.textContent="";m.className="small";document.getElementById("reqsend").disabled=false;
   const parts=(q||"").split(",");f.place.value=parts[0].trim();f.region.value=parts.slice(1).join(",").trim();

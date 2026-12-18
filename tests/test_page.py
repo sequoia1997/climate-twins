@@ -90,7 +90,7 @@ async def main():
                         fails.append(f"{place}: poor ERA5 agreement not reported")
                 # figures: tapping a row must not reveal the other view; the toggle switches views
                 if await pg.locator('[data-fig="temp"] .v-abs .crow').count():
-                    await pg.evaluate("document.querySelectorAll('details.topic').forEach(d=>d.open=true)")
+                    await pg.evaluate("document.querySelectorAll('details.dig, details.topic').forEach(d=>d.open=true)")   # the comparison sits under "See the details"
                     await pg.locator('[data-fig="temp"] .v-abs .crow').first.click()
                     vis = await pg.evaluate("[...document.querySelectorAll('[data-fig=temp] .chart')].filter(c=>c.offsetParent!==null).length")
                     if vis != 1:

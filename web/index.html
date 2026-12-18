@@ -369,6 +369,38 @@ aside a:hover{text-decoration-thickness:2px}
 .gw-off{display:none!important}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
 /* GWL-END */
+
+/* ---- one answer, then depth on request (Dec 2026 redesign) ---- */
+#result h2{font:700 1.1rem/1.2 var(--font-head);margin:0 0 10px;color:var(--ink)}
+#result h2:has(+ .twin){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}   /* the sentence names the place */
+.twin{margin:0 0 6px}
+.tw-lead,.tw-tail{margin:0;font-size:.98rem;line-height:1.45;color:var(--muted);max-width:34em}
+.tw-name{margin:6px 0 4px;font:700 clamp(2rem,1.3rem + 2.2vw,2.7rem)/1.02 var(--font-head);letter-spacing:-.022em;color:var(--ink);
+  text-decoration:underline;text-decoration-color:var(--q);text-decoration-thickness:.15em;text-underline-offset:.14em;text-decoration-skip-ink:none;overflow-wrap:anywhere}
+.tw-q{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:14px 0 0}
+#result>.answer{font-size:1.15rem;line-height:1.45}
+details.dig{margin:22px 0 4px;border-top:1px solid var(--rule)}
+#result>details.dig>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 2px;font:700 1rem var(--font-head);color:var(--ink)}
+#result>details.dig>summary::before{content:none}
+#result>details.dig>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .18s}
+#result>details.dig[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+#result>details.dig>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.dig-in{padding-bottom:6px}
+.dig-in h3,.dig-in .cmp>h3{font:700 1rem/1.25 var(--font-head);margin:22px 0 6px}
+.dig-in>details>summary,.dig-in section>details>summary{list-style:none;cursor:pointer;font-size:.9rem;color:var(--muted)}
+.dig-in>details>summary::-webkit-details-marker{display:none}
+.dig-in>details>summary::before{content:"+";display:inline-block;width:1.1em}
+.dig-in>details[open]>summary::before{content:"−"}
+.dig-in section.conf p{margin:4px 0;font-size:.92rem}
+.caveat{background:none;border:0;padding:0;margin:16px 0 0;color:var(--muted);font-size:.82rem}
+#ctlbar{margin-top:18px}
+.pfoot{margin-top:28px;padding-top:6px;border-top:1px solid var(--rule)}
+.pfoot .foot{margin-top:12px}
+aside:not(.picked) #ctlbar,aside:not(.picked) #ssp-desc{display:none}   /* the landing shows the question, search and examples only */
+.reqline:not(.miss){display:none}
+aside:not(.picked) .hook{font-size:clamp(1.5rem,1.1rem + 1.2vw,1.95rem);line-height:1.15;letter-spacing:-.015em;margin:14px 0 10px}
+aside.picked .reqline:not(.miss){display:none}
+@media (prefers-reduced-motion:reduce){#result>details.dig>summary::after{transition:none}}
 </style>
 </head>
 <body>
@@ -431,7 +463,7 @@ aside a:hover{text-decoration-thickness:2px}
       </dialog>
       <datalist id="places"></datalist>
     </div>
-    <p class="caveat"><strong>Projections, not forecasts:</strong> a way to picture a scenario, not a prediction for a specific town. <a href="methods.html" target="_blank" rel="noopener">How it works</a></p>
+    <section id="result" aria-live="polite"><p class="muted small">Or tap any dot on the map. Each arrow runs from a place to where its future climate can be found today.</p></section>
     <div id="ctlbar">
       <!-- GWL-BEGIN: view toggle and warming-level buttons (filled and shown by gwlInit() when the data has them) -->
       <div class="ctl gw-off" id="gwl-ctl"><div class="small" id="gwl-label">Warming</div><div class="seg" id="gwl-seg" role="group" aria-labelledby="gwl-label"></div></div>
@@ -440,6 +472,8 @@ aside a:hover{text-decoration-thickness:2px}
       <div class="ctl" id="ssp-ctl"><div class="small" id="ssp-label">Emissions future</div><div class="seg" id="ssp" role="group" aria-labelledby="ssp-label"></div></div>
     </div>
     <div class="small" id="ssp-desc"></div>
+    <p class="caveat small"><strong>Projections, not forecasts:</strong> a way to picture a scenario, not a prediction for a specific town. <a href="methods.html" target="_blank" rel="noopener">How it works</a></p>
+    <div class="pfoot">
     <details class="settings" data-k="settings"><summary>More options</summary>
       <div class="ctl gw-off" id="gwl-mode-ctl"><div class="small" id="mode-label">View</div><div class="seg" id="gwl-mode" role="group" aria-labelledby="mode-label"></div></div>
       <p class="small">“Warming level” shows a world a set number of degrees warmer, whenever that happens, instead of a year and scenario.</p>
@@ -451,9 +485,6 @@ aside a:hover{text-decoration-thickness:2px}
       <label class="advopt"><input type="checkbox" id="optHot"> Include the 9 models outside the likely range</label>
       <p class="small">By default the map uses 15 climate models whose transient warming response to CO₂ lies in the IPCC's likely range. Of the other nine, seven warm faster than the evidence supports, one warms more slowly, and one has no published value. Including them mostly shows a hotter outcome that is possible but less likely.</p>
     </details>
-    <hr>
-    <section id="result" aria-live="polite"><p class="muted small">Or tap any dot on the map. Each arrow runs from a place to where its future climate can be found today.</p></section>
-    <hr>
     <details class="settings about"><summary>About this map and method</summary>
 <h3>How this works</h3>
       <p>For each place, the projected climate (averaged over 2041–2060 for “2050” and 2081–2100 for “2100”, the IPCC's standard mid-century and end-of-century periods) is the place's 1991–2020 climate plus the change simulated by CMIP6 climate models. That future climate is compared with today's (1991–2020) climate in every 15 km grid cell across the United States, Canada and Mexico.</p>
@@ -487,8 +518,10 @@ aside a:hover{text-decoration-thickness:2px}
     <p class="foot" id="dver"></p>
     <p class="foot"><a href="methods.html" target="_blank" rel="noopener">How this map was made: methods, data and references</a></p>
     <p class="foot"><a href="changelog.html">What's new: every change so far</a></p>
+    <p class="foot"><button type="button" class="linkbtn" data-req>Request a place that is not on the map</button></p>
     <p class="foot"><button type="button" class="linkbtn" data-welcome>What is this site?</button></p>
     <p class="foot"><button type="button" class="fbbtn" data-fb=""><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h10a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 13 11H7.5L4.5 13.5V11H3A1.5 1.5 0 0 1 1.5 9.5v-5A1.5 1.5 0 0 1 3 3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Send feedback</button></p>
+    </div>
     <dialog id="fbdlg" aria-labelledby="fbh">
       <form id="fbform" method="dialog" novalidate>
         <h2 id="fbh">Send feedback</h2>
