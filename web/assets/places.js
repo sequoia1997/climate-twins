@@ -256,7 +256,7 @@ function ensModels(){return gwlOn()?D.ens[S.ens].filter(mi=>D.gwl.reach[S.gi][mi
 const gwlNum=L=>Number.isInteger(L)?String(L):L.toFixed(1);
 function gwlLab(i=S.gi){return "+"+gwlNum(D.gwl.levels[i])+" °C";}
 function gwlPer(){return{label:gwlLab(),years:gwlNum(D.gwl.levels[S.gi])+" °C above 1850–1900"};}
-function PL(){return gwlOn()?"at "+gwlLab():"~"+PER().label;}
+function PL(){return gwlOn()?"at "+gwlLab():"around "+PER().label;}
 function WHENP(){return gwlOn()?`In a world ${gwlNum(D.gwl.levels[S.gi])} °C warmer than 1850–1900`:`By around ${PER().label}, with ${sspName(D.ssps[S.ssp]).toLowerCase()} emissions`;}
 function WHEN(){return gwlOn()?`a world ${gwlNum(D.gwl.levels[S.gi])} °C warmer than 1850–1900`:`${PER().years} under ${D.ssps[S.ssp]}`;}
 function UNDER(){return gwlOn()?` at ${gwlLab()} of global warming`:` under ${D.ssps[S.ssp]}`;}
@@ -422,7 +422,7 @@ function diffs(c){const t=cur.t,q=cur.ev;const out=[];
   return txt.length?"differs most in "+txt.join(", "):`close on all ${K} measures`;}
 function panel(){
   const el=document.getElementById("result");
-  if(!cur){el.innerHTML=`<p class="muted">Or tap any dot on the map. Each arrow runs from a place to where its future climate can be found today.</p>`;return;}
+  if(!cur){el.innerHTML=`<p class="muted small">Or tap any dot on the map. Each arrow runs from a place to where its future climate can be found today.</p>`;return;}
   const tt=D.targets[cur.t],c=cur.best,bs=cur.sig[c];const [ql,qc]=quality(bs);
   const km=hav(tt.lat,tt.lon,plat[c],plon[c]),br=compass(bearing(tt.lat,tt.lon,plat[c],plon[c]));
   const nn=nearName(c),city=cityName(c);
@@ -579,12 +579,12 @@ function recentHTML(place,now){const t=cur.t;if(!HAS10||!recSig[t])return "";con
   const dv=M?a:a*9/5;
   const f50=toRaw(ensVec(t,1,S.ens,0));let p=0;for(let i=0;i<8;i++)p+=(f50[i]-now[i]);p/=8;
   const share=p>0.2&&a>0?Math.round(a/p*100):null;
-  return `<p class="recent"><strong>Already happening:</strong> ${y[0]}–${y[1]} averaged ${Math.abs(dv).toFixed(1)}°${M?"C":"F"} ${a>=0?"warmer":"cooler"} here than 1991–2020${share!==null&&share<=150?`, about ${share}% of the warming projected by ~2050 under SSP2-4.5`:""}.</p>`;}
+  return `<p class="recent"><strong>Already happening:</strong> ${y[0]}–${y[1]} averaged ${Math.abs(dv).toFixed(1)}°${M?"C":"F"} ${a>=0?"warmer":"cooler"} here than 1991–2020${share!==null&&share<=150?`, about ${share}% of the warming projected by around 2050 with middle emissions`:""}.</p>`;}
 function seaHTML(sl){const M=S.metric,sc=D.ssps[S.ssp],v=sl.v&&sl.v[sc];if(!v||!v["2050"]||!v["2100"]||[...v["2050"],...v["2100"]].some(x=>typeof x!=="number"))return "";const n=x=>M?Math.abs(x).toFixed(2):(Math.abs(x)*3.281).toFixed(1),un=M?" m":" ft";
   const rng=a=>a[0]>=0?`likely ${n(a[0])}–${n(a[2])}${un}`:a[2]<=0?`likely ${n(a[2])}–${n(a[0])}${un}`:`likely between a ${n(a[0])}${un} fall and a ${n(a[2])}${un} rise`;
   const dir=a=>a[1]>=0?"rise":"fall",a5=v["2050"],a1=v["2100"];
   const r=(a,verb)=>`${verb?dir(a)+" ":""}${n(a[1])}${un} (${rng(a)})`;
-  return `<p class="slr"><strong>Sea level:</strong> projected to ${r(a5,true)} by 2050 and ${r(a1,dir(a1)!==dir(a5))} by 2100 under ${sc}, relative to 1995–2014, including local land motion (IPCC AR6, ${sl.km<3?"projection for a tide gauge here":`nearest projection site ${Math.round(kmU(sl.km))} ${distU()} away`}).</p>`;}
+  return `<p class="slr"><strong>Sea level:</strong> projected to ${r(a5,true)} by 2050 and ${r(a1,dir(a1)!==dir(a5))} by 2100 with ${sspName(sc).toLowerCase()} emissions, relative to 1995–2014, including local land motion (IPCC AR6, ${sl.km<3?"projection for a tide gauge here":`nearest projection site ${Math.round(kmU(sl.km))} ${distU()} away`}).</p>`;}
 /* BEGIN nexcheck (nexcheck.json): one line, only where the projection is highly sensitive to model resolution (see methods) */
 let NEXC;   // undefined: not requested; null: loading or unavailable; object: loaded
 function nexLoad(){NEXC=null;fetch("data/nexcheck.json?v="+DATA_VERSION).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.places){NEXC=j;if(typeof cur!=="undefined"&&cur)panel();}}).catch(()=>{});}
@@ -623,7 +623,7 @@ function extHTML(tt,topic,S3,M){
   let h=topic("ext","Extreme days",`${short(head.ix.id)}, per year`,[num(head.now[0],head.ix.id),num(fh[0],head.ix.id)+(dlt(fh[0],head.now[0],head.ix.id)?`<small>${dlt(fh[0],head.now[0],head.ix.id)}</small>`:""),"–"]);
   const sel=rows.some(r=>r.ix.id===EXSEL)?EXSEL:head.ix.id;
   h+=`<div class="fig exfig" data-fig="ext"><div class="exs" role="group" aria-label="Which extreme">${rows.map(r=>`<button type="button" data-ex="${r.ix.id}" aria-pressed="${r.ix.id===sel}">${short(r.ix.id).replace(/ \(.*\)/,"")}</button>`).join("")}</div>`;
-  const per=[["Now","1991–2020",null,"s-now"],...EXT.periods.map((p,j)=>{const L=D.periods[j]?"~"+D.periods[j].label.replace(/^~/,""):"~"+p;return[L,L+" ("+p.replace("-","–")+")",p,"s-fut"];})];
+  const per=[["Now","1991–2020",null,"s-now"],...EXT.periods.map((p,j)=>{const L=D.periods[j]?D.periods[j].label.replace(/^~/,""):p;return[L,L+" ("+p.replace("-","–")+")",p,"s-fut"];})];
   let ins="";
   for(const r of rows){
     const set=[[r.now,per[0]],...EXT.periods.map((p,j)=>[P.f[p][sid][r.i],per[j+1]])];
@@ -675,7 +675,7 @@ function compareHTML(place,lat,now,fu,an,mlab,mname,feat,tt){
   h+=recentHTML(place,now);if(tt&&tt.sl&&!gwlOn())h+=seaHTML(tt.sl);
   // temperature: stat blocks + range bars on one axis
   const topic=(k,t,sub,vals)=>`<details class="topic" data-k="t-${k}"${op("t-"+k)}><summary><span class="t">${t}<small>${sub}</small></span>${vals.map(v=>`<span class="v">${v}</span>`).join("")}</summary><div class="tb">`;
-  h+=`<div class="glance-h"><span><button type="button" class="linkbtn xall" id="xall" aria-label="Expand or collapse every section below">Expand all</button></span>${S3.map(([k,l])=>`<span><i class="sw ${k}"></i>${k==="s-now"?"Now":k==="s-fut"?PL():"Match"}</span>`).join("")}</div>`;
+  h+=`<div class="glance-h"><span><button type="button" class="linkbtn xall" id="xall" aria-label="Expand or collapse every section below">Expand all</button></span>${S3.map(([k,l])=>`<span><i class="sw ${k}"></i>${k==="s-now"?"Now":k==="s-fut"?(gwlOn()?PL():PER().label):"Match"}</span>`).join("")}</div>`;
   const stat=(f,dl)=>`<div class="stats">${S3.map(([k,l,y,v],i)=>`<div class="st ${k}"><div class="k">${l}</div><div class="v">${f(v)}</div><div class="d">${dl(i,v,y)}</div></div>`).join("")}</div>`;
   h+=topic("temp","Temperature",`${TU}, yearly average`,S3.map((x,i)=>tas(x[3])+(i&&tdel(x[3],now)?`<small>${tdel(x[3],now)}</small>`:"")));
   let lo=Infinity,hi=-Infinity;for(const[, , ,v]of S3)for(let i=0;i<8;i++){lo=Math.min(lo,C(v[i]));hi=Math.max(hi,C(v[i]));}
@@ -857,7 +857,7 @@ let selTok=0;
 function select(t,focus){const tok=++selTok;
   if(t<0||placeReady(t)){selectNow(t,focus);return Promise.resolve();}
   return ensurePlace(t).then(()=>{if(tok===selTok)selectNow(t,focus);},e=>{if(tok===selTok)setWStat("The data for "+D.targets[t].n+" could not load. Check your connection and try again. ("+e.message+")");});}
-function selectNow(t,focus){S.sel=t;document.querySelector("aside").classList.toggle("picked",t>=0);{const nm=t>=0?D.targets[t].n:"Climate twins";for(const id of ["sh-title","mb-title"]){const st=document.getElementById(id);if(st)st.textContent=nm;}}if(t>=0){const it=document.getElementById("intro");if(it)it.open=false;}if(t>=0&&matchMedia("(orientation:landscape) and (max-height:520px)").matches){const as=document.querySelector("aside"),bar=document.getElementById("ctlbar");setTimeout(()=>{const r=document.getElementById("result");if(r)as.scrollTo({top:Math.max(0,r.offsetTop-(bar?bar.offsetHeight:0)-8),behavior:RM?"auto":"smooth"});},60);}
+function selectNow(t,focus){S.sel=t;document.querySelector("aside").classList.toggle("picked",t>=0);{const nm=t>=0?D.targets[t].n:"Climate Twins";for(const id of ["sh-title","mb-title"]){const st=document.getElementById(id);if(st)st.textContent=nm;}}if(t>=0){const it=document.getElementById("intro");if(it)it.open=false;}if(t>=0&&matchMedia("(orientation:landscape) and (max-height:520px)").matches){const as=document.querySelector("aside"),bar=document.getElementById("ctlbar");setTimeout(()=>{const r=document.getElementById("result");if(r)as.scrollTo({top:Math.max(0,r.offsetTop-(bar?bar.offsetHeight:0)-8),behavior:RM?"auto":"smooth"});},60);}
   if(SHEET.on&&SHEET.state!=="hidden"){if(t>=0){if(SHEET.state!=="half")SHEET.set("half");setTimeout(SHEET.toResult,60);}else SHEET.set("peek");}if(t>=0)usePool(D.targets[t].g);document.getElementById("legend").classList.remove("open");document.getElementById("search").value=t>=0?D.targets[t].n:"";refresh();
   if(focus&&t>=0)focusOn();}
 /* after a search the soft keyboard closes and the sheet settles, which resizes the map: frame the match again once it has */
@@ -879,12 +879,12 @@ function centerOn(lon,lat){map.easeTo({center:[lon,lat],duration:RM?0:500});}
 // ---------- controls
 function segs(){
   document.getElementById("dver").textContent=`Data version ${D.data_version}. Climate models: CMIP6. Baseline: 1991–2020.`;
-  const pe=document.getElementById("per");D.periods.forEach((q,i)=>{const b=document.createElement("button");b.textContent="~"+q.label;b.title=q.years;b.setAttribute("aria-label",`${q.label} (${q.years})`);b.setAttribute("aria-pressed",i===S.per);b.onclick=()=>{S.per=i;[...pe.children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));refresh();};pe.appendChild(b);});
+  const pe=document.getElementById("per");D.periods.forEach((q,i)=>{const b=document.createElement("button");b.textContent="Around "+q.label;b.title=q.years;b.setAttribute("aria-label",`${q.label} (${q.years})`);b.setAttribute("aria-pressed",i===S.per);b.onclick=()=>{S.per=i;[...pe.children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));refresh();};pe.appendChild(b);});
   const s=document.getElementById("ssp");D.ssps.forEach((n,i)=>{const b=document.createElement("button");b.textContent=sspName(n);b.title=n;b.setAttribute("aria-pressed",i===S.ssp);b.onclick=()=>{S.ssp=i;[...s.children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));document.getElementById("ssp-desc").textContent=SSP_DESC[i];refresh();};s.appendChild(b);});
   document.getElementById("ssp-desc").textContent=SSP_DESC[S.ssp];
   gwlInit();
   const mp=document.getElementById("mper"),ms=document.getElementById("mssp");
-  mp.innerHTML=D.periods.map((q,i)=>`<option value="${i}">~${q.label}</option>`).join("");ms.innerHTML=D.ssps.map((n,i)=>`<option value="${i}">${sspName(n)}</option>`).join("");
+  mp.innerHTML=D.periods.map((q,i)=>`<option value="${i}">${q.label}</option>`).join("");ms.innerHTML=D.ssps.map((n,i)=>`<option value="${i}">${sspName(n)}</option>`).join("");
   mp.value=S.per;ms.value=S.ssp;mp.onchange=()=>pe.children[+mp.value].click();ms.onchange=()=>s.children[+ms.value].click();
   document.querySelectorAll(".pk-per").forEach(x=>{x.innerHTML=mp.innerHTML;x.value=S.per;x.onchange=()=>pe.children[+x.value].click();});
   document.querySelectorAll(".pk-ssp").forEach(x=>{x.innerHTML=ms.innerHTML;x.value=S.ssp;x.onchange=()=>s.children[+x.value].click();});

@@ -304,7 +304,7 @@ function layout(focus, W, H) {
   const indent = Math.max(12, Math.min(26, (W - 170) / Math.max(1, maxD)));          // the staircase narrows on small screens instead of overflowing
   const rowH = Math.max(26, Math.min(ROW + 6, H / rows.length)), nodes = [];
   rows.forEach((n, i) => {
-    const d = depth.get(n), x = PAD + d * indent, lab = n.leaf ? n.name : fname(n.name) + (open.has(n) ? "" : "  · " + n.n);
+    const d = depth.get(n), x = PAD + d * indent, lab = n.leaf ? n.name : fname(n.name) + (open.has(n) ? "" : "\u2002" + n.n);   // the count is drawn quieter (see treeSvg)
     const w = Math.min(W - x - PAD, textW(lab, FONT) + 24);
     nodes.push({ n, x, y: 4 + (i + .5) * rowH, w, d, lab, collapsed: !!n.kids.length && !open.has(n) });
   });
@@ -322,10 +322,10 @@ function treeSvg(focus, W, H) {
     const fill = h == null ? "var(--chip)" : `hsl(${h} ${leaf ? 62 : 56}% ${leaf ? 72 : 62}%)`, stroke = sel ? "var(--ink)" : h == null ? "var(--line)" : `hsl(${h} 45% 45%)`;
     const txt = (o.lab.length > 3 && textW(o.lab, FONT) > o.w - 14) ? o.lab.slice(0, Math.max(3, Math.floor((o.w - 22) / 6.6))) + "…" : o.lab;
     const attr = leaf ? `data-sp="${esc(o.n.id)}"` : `data-focus="${esc(o.n.key)}"`;
-    const tip = leaf ? `${o.n.name} (${o.n.sci})` : `${fname(o.n.name)}${FRIEND[o.n.name] ? " · " + o.n.name : ""} · ${RANK[o.n.rank] || ""} · ${o.n.n} organisms`;
+    const tip = leaf ? `${o.n.name} (${o.n.sci})` : `${fname(o.n.name)}${FRIEND[o.n.name] ? " (" + o.n.name + ")" : ""}, ${(RANK[o.n.rank] || "").toLowerCase()}, ${o.n.n} organisms`;
     svg += `<g class="nd${leaf ? " lf" : ""}${sel ? " sel" : ""}${isFocus ? " fc" : ""}${h == null ? " neu" : ""}" ${attr} role="treeitem" tabindex="0" aria-label="${esc(tip)}" style="--d:${Math.min(i * 16, 300)}ms"><title>${esc(tip)}</title>
       <rect x="${o.x}" y="${o.y - ph / 2}" width="${o.w}" height="${ph}" rx="${ph / 2}" fill="${fill}" stroke="${stroke}" stroke-width="${sel ? 2 : 1}"/>
-      <text x="${o.x + 12}" y="${o.y}" dominant-baseline="central">${esc(txt)}</text></g>`;
+      <text x="${o.x + 12}" y="${o.y}" dominant-baseline="central">${txt.includes("\u2002") ? esc(txt.split("\u2002")[0]) + `<tspan class="ct">\u2002${esc(txt.split("\u2002")[1])}</tspan>` : esc(txt)}</text></g>`;
   });
   return svg + "</svg>";
 }
@@ -400,8 +400,8 @@ function head() {
   $("sh-badges").innerHTML = bd;                                              // always visible in the phone sheet header
   const leaf = TREE && TREE.byId[i.id], chain = []; for (let n = leaf && leaf.parent; n && n.rank !== "root"; n = n.parent) chain.unshift(n);
   const lineage = leaf ? `<nav class="lineage" aria-label="Where this organism sits in the tree of life"><button type="button" class="lg" data-k="">Tree of life</button>${chain.map(n => `<span aria-hidden="true">\u203A</span><button type="button" class="lg" data-k="${esc(n.key)}" title="${esc(n.name + " \u00B7 " + (RANK[n.rank] || ""))}">${esc(fname(n.name))}</button>`).join("")}</nav>` : "";
-  const im = i.image, photo = im ? `<figure class="photo"><button type="button" class="zoom" data-photo="${esc(im.file)}" aria-label="Enlarge the photo of ${esc(i.name)}"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(im.file)}?width=500" alt="${esc(i.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>${esc(im.artist)} &middot; <a href="${esc(im.licence_url || im.page)}" rel="noopener">${esc(im.licence)}</a> &middot; <a href="${esc(im.page)}" rel="noopener">Commons</a></figcaption></figure>` : "";
-  $("sp-head").innerHTML = `${photo}<h2>${esc(i.name)}</h2><p class="small" style="margin:0 0 4px"><i>${esc(i.sci)}</i> &middot; ${esc(gname(i.group))}${i.season ? " &middot; breeding-season fit" : ""}${i.kind === "crop" ? " &middot; crop" : ""}</p>
+  const im = i.image, photo = im ? `<figure class="photo"><button type="button" class="zoom" data-photo="${esc(im.file)}" aria-label="Enlarge the photo of ${esc(i.name)}"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(im.file)}?width=500" alt="${esc(i.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button><figcaption>Photo: ${esc(im.artist)}, <a href="${esc(im.licence_url || im.page)}" rel="noopener">${esc(im.licence)}</a>, via <a href="${esc(im.page)}" rel="noopener">Wikimedia Commons</a></figcaption></figure>` : "";
+  $("sp-head").innerHTML = `${photo}<h2>${esc(i.name)}</h2><p class="small" style="margin:0 0 4px"><i>${esc(i.sci)}</i>${i.kind === "crop" ? ", a crop" : ""}${i.season ? ". Mapped from breeding-season records" : ""}</p>
   ${lineage}<p class="badges">${bd}</p>`;
   $("reliab").innerHTML = `<dl class="checks"><dt>${esc(T.short.split(": ")[0])}</dt><dd>${esc(T.long)}</dd><dt>Future map</dt><dd>${esc(F.long)}</dd><dt>Records used</dt><dd>${esc(i.kind === "crop" ? "Places where the crop is recorded." : i.range_basis === "native" ? "Records inside the organism\u2019s known native range." : "Every recorded location, including places it has been introduced to.")}</dd></dl><p class="small">${esc(i.wording[0].toUpperCase() + i.wording.slice(1))}.</p>`;
   $("sh-title").textContent = i.name;
@@ -443,7 +443,7 @@ function summary() {
   const ch = pct(c.fut, c.now);
   let shift = "";
   if (c.fut <= 0) shift = `<p class="answer">No suitable climate remains under this scenario${S.disp === "none" ? "" : ", even with spreading allowed"}.</p>`;
-  else if (c.cok === false) shift = `<p class="answer"><strong>Centre of the range: not meaningful</strong> for a range spread over several regions (the average position falls outside the area where the organism has suitable climate).</p>`;
+  else if (c.cok === false) shift = `<p class="small muted">No centre of range is shown: the suitable climate is spread over several regions, so its average position would fall outside all of them.</p>`;
   else if (c.shift_km < 40) shift = `<div class="shift"><div><strong>The centre of the range hardly moves</strong> (${Math.round(c.shift_km)} km).</div></div>`;
   else shift = `<div class="shift">${arrowSvg(c.bearing)}<div><strong class="headline">Centre of the range moves about ${Math.round(c.shift_km / 10) * 10} km ${compass(c.bearing)}.</strong><p class="kicker">On the map: the white dot is the centre now, the black dot is the centre ${PERFULL()}. From ${c.c0[0].toFixed(1)}°, ${c.c0[1].toFixed(1)}° to ${c.c1[0].toFixed(1)}°, ${c.c1[1].toFixed(1)}° (area-weighted centre of the suitable climate).</p></div></div>`;
   const maxA = Math.max(c.now, c.fut, 1), maxC = Math.max(c.lost, c.gained, 1);
@@ -749,7 +749,7 @@ $("fbform").addEventListener("submit", sendFeedback); $("fbcancel").onclick = ()
 function openPhoto(i, im) {
   const d = $("photodlg"), img = $("photoimg");
   img.alt = i.name; img.src = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(im.file)}?width=1280`;
-  $("photocap").innerHTML = `${esc(i.name)} &middot; ${esc(im.artist)} &middot; <a href="${esc(im.licence_url || im.page)}" rel="noopener">${esc(im.licence)}</a> &middot; <a href="${esc(im.page)}" rel="noopener">Commons</a>`;
+  $("photocap").innerHTML = `${esc(i.name)}. Photo: ${esc(im.artist)}, <a href="${esc(im.licence_url || im.page)}" rel="noopener">${esc(im.licence)}</a>, via <a href="${esc(im.page)}" rel="noopener">Wikimedia Commons</a>`;
   d.showModal(); d.tabIndex = -1; d.focus({ preventScroll: true });
 }
 $("photodlg").addEventListener("click", e => { if (!e.target.closest("a")) $("photodlg").close(); });

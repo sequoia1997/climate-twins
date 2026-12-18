@@ -222,7 +222,7 @@ async def main():
             await settle(pg2)
             if await pg2.is_visible("#busy"): fails.append(f"{name}: busy indicator stays after loading")
             st = await pg2.inner_text("#summary")
-            if "not meaningful" not in st: fails.append(f"{name}: no 'not meaningful' centre text {st[:100]!r}")
+            if "No centre of range is shown" not in st: fails.append(f"{name}: no explanation that the centre is not shown {st[:100]!r}")
             if "moves about" in st: fails.append(f"{name}: centre arrow shown for a centre outside the range")
             if not (await pg2.evaluate("location.hash")).startswith("#acer_saccharum&ssp="): fails.append(f"{name}: hash not kept")
             if e2: fails.append(f"{name}: JS errors (stub page) {e2[:2]}")

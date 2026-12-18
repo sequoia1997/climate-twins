@@ -4,6 +4,12 @@ Changes to Climate Twins, newest first. Data updates are added automatically eac
 
 <!-- entries -->
 
+## 18 December 2026: one look for both halves
+
+- **The same name and controls on both maps:** Climate Twins appears at the top of Places and Organisms alike, with a short underline in the map's own colour scale. Both pick a date with "When" and "Around 2050 / Around 2100", then an emissions future.
+- **Plainer wording:** the Places boxes say "with middle emissions" instead of a scenario code, photo credits read as a sentence, and the tree shows each group's count quietly beside its name.
+- **Tidier Organisms panel:** the date and emissions buttons line up, and when a range has no meaningful centre the page says so in one small line instead of a bold paragraph.
+
 ## 12 November 2026: more organisms from every recorded location
 
 - **About 90 more organisms now learn from every place they have been recorded**, not just a published native range. They had been left on the older fit; nine in ten organisms now use all records. Maps change most for species planted or naturalised far from home, such as honey locust and black cherry in Europe.
