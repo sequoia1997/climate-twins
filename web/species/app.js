@@ -417,7 +417,8 @@ function head() {
     <dt>Climate variables used</dt><dd>${esc(i.predictors.join(", "))}</dd><dt>Climate models</dt><dd>${i.n_models}</dd><dt>Range-shift test</dt><dd>${esc(i.range_shifts)}</dd></dl>
     <p class="small">${esc(shiftsText(i))}</p>
     <p class="small">Records: GBIF occurrence download ${dl} (CC0, CC-BY and CC BY-NC records; the site is non-commercial).${i.season ? " Only records from the breeding months (May to July) are used, because the organism migrates." : ""}
-    <a href="methods.html#o-tiers">What the tiers mean</a>, <a href="methods.html#limits-organisms">limitations</a> and <a href="methods.html#credits-organisms">credits</a>.</p>`;
+    Many of the records are research-grade iNaturalist observations, shared through GBIF; thank you to the people who make them. <a href="https://www.inaturalist.org/observations?taxon_name=${encodeURIComponent(i.sci)}&amp;verifiable=true" rel="noopener">See ${esc(i.name)} on iNaturalist</a>.</p>
+    <p class="small"><a href="methods.html#o-tiers">What the tiers mean</a>, <a href="methods.html#limits-organisms">limitations</a> and <a href="methods.html#credits-organisms">credits</a>.</p>`;
 }
 function bars(rows, max, signed) {
   return rows.map(([lab, v, col, txt]) => {

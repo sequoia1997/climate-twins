@@ -4,6 +4,10 @@ Changes to Climate Twins, newest first. Data updates are added automatically eac
 
 <!-- entries -->
 
+## 18 December 2026: iNaturalist credit
+
+- **Thanks to iNaturalist observers.** Many organism records are research-grade iNaturalist observations that reach the site through GBIF. The Organisms page and the methods page now say so, and each organism has a link to see it on iNaturalist.
+
 ## 18 December 2026: glass
 
 - **The map fills the screen.** On a computer the panel now floats over the map as a frosted glass sheet, and the map's buttons, theme toggle and legend float as glass too. Places and species still centre in the part of the map you can see.
