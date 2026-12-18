@@ -396,7 +396,12 @@ details.dig{margin:22px 0 4px;border-top:1px solid var(--rule)}
 #ctlbar{margin-top:18px}
 .pfoot{margin-top:28px;padding-top:6px;border-top:1px solid var(--rule)}
 .pfoot .foot{margin-top:12px}
-aside:not(.picked) #ctlbar,aside:not(.picked) #ssp-desc{display:none}   /* the landing shows the question, search and examples only */
+aside:not(.picked) #ctlbar,aside:not(.picked) #ssp-desc{display:none}
+/* controls: label above, same buttons as Organisms */
+#ctlbar .ctl{display:block;margin:12px 0} #ctlbar .ctl>.small{width:auto;margin:0;color:var(--muted)}
+#ctlbar .ctl .seg{margin-top:6px;flex-wrap:wrap;gap:6px} #ctlbar .ctl .seg button{padding:6px 10px;font-size:.88rem;min-height:34px;flex:none}
+#ssp-desc{margin:-4px 0 8px}
+.foot a{color:var(--ink)}   /* the landing shows the question, search and examples only */
 .reqline:not(.miss){display:none}
 aside:not(.picked) .hook{font-size:clamp(1.5rem,1.1rem + 1.2vw,1.95rem);line-height:1.15;letter-spacing:-.015em;margin:14px 0 10px}
 aside.picked .reqline:not(.miss){display:none}
@@ -464,6 +469,7 @@ aside.picked .reqline:not(.miss){display:none}
       <datalist id="places"></datalist>
     </div>
     <section id="result" aria-live="polite"><p class="muted small">Or tap any dot on the map. Each arrow runs from a place to where its future climate can be found today.</p></section>
+    <div id="ctlhome">
     <div id="ctlbar">
       <!-- GWL-BEGIN: view toggle and warming-level buttons (filled and shown by gwlInit() when the data has them) -->
       <div class="ctl gw-off" id="gwl-ctl"><div class="small" id="gwl-label">Warming</div><div class="seg" id="gwl-seg" role="group" aria-labelledby="gwl-label"></div></div>
@@ -472,7 +478,8 @@ aside.picked .reqline:not(.miss){display:none}
       <div class="ctl" id="ssp-ctl"><div class="small" id="ssp-label">Emissions future</div><div class="seg" id="ssp" role="group" aria-labelledby="ssp-label"></div></div>
     </div>
     <div class="small" id="ssp-desc"></div>
-    <p class="caveat small"><strong>Projections, not forecasts:</strong> a way to picture a scenario, not a prediction for a specific town. <a href="methods.html" target="_blank" rel="noopener">How it works</a></p>
+    <p class="caveat small" id="pcaveat"><strong>Projections, not forecasts:</strong> a way to picture a scenario, not a prediction for a specific town. <a href="methods.html" target="_blank" rel="noopener">How it works</a></p>
+    </div>
     <div class="pfoot">
     <details class="settings" data-k="settings"><summary>More options</summary>
       <div class="ctl gw-off" id="gwl-mode-ctl"><div class="small" id="mode-label">View</div><div class="seg" id="gwl-mode" role="group" aria-labelledby="mode-label"></div></div>

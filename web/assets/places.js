@@ -6,7 +6,8 @@ const RAMP_L=["#ffd23f","#ffa630","#f26b3a","#d1435b","#9c3f7c","#6c4585","#4f4f
 const RAMP_D=["#ffd23f","#ffa630","#f47a45","#e0566c","#c05c9e","#9a6cc4","#7a7fc0","#7f8b99"];
 let RAMP=RAMP_L;
 const SSP_PLAIN={"SSP1-2.6":"Low","SSP2-4.5":"Middle","SSP3-7.0":"High","SSP5-8.5":"Very high"},sspName=n=>SSP_PLAIN[n]||n;
-const SSP_DESC=["Strong mitigation: warming held near 2 °C this century.","Middle of the road: today's policies, roughly 2.5–3 °C by 2100.","High emissions: rising fossil fuel use, around 4 °C by 2100.","Very high emissions. Now widely considered implausible; the next generation of scenarios drops it."];
+// Same wording as the Organisms page (web/species/app.js SSPD); warming is the IPCC AR6 best estimate for 2081–2100.
+const SSP_DESC=["Low emissions (SSP1-2.6): emissions fall quickly. About 1.8 °C of global warming by 2100.","Middle emissions (SSP2-4.5): a middle road: emissions peak mid-century, then fall. About 2.7 °C by 2100.","High emissions (SSP3-7.0): emissions keep rising. About 3.6 °C by 2100.","Very high emissions (SSP5-8.5): emissions keep rising fast. About 4.4 °C by 2100; now widely considered unlikely."];
 const SEAS=["Winter","Spring","Summer","Fall"],SEASM=["Dec–Feb","Mar–May","Jun–Aug","Sep–Nov"];
 function seasons(lat){return lat<23.5?SEASM:SEAS;}
 function measNames(lat){const S4=seasons(lat),f=x=>S4===SEAS?x.toLowerCase():x;return[...S4.map(x=>f(x)+" highs"),...S4.map(x=>f(x)+" lows"),...S4.map(x=>f(x)+(S4===SEAS?" rain":" precipitation")),...S4.map(x=>f(x)+" dewpoint")];}
@@ -420,7 +421,14 @@ function diffs(c){const t=cur.t,q=cur.ev;const out=[];
   const txt=out.filter(o=>Math.abs(o.z)>=0.7).slice(0,2).map(o=>{if(!isP(o.i)){const v=Math.abs(S.metric?o.d:o.d*9/5);return `${nm[o.i]} ${v.toFixed(v<1?1:0)}° ${o.i>=12?(o.d>0?"more humid":"less humid"):(o.d>0?"warmer":"cooler")}`;}
     const pct=Math.round((Math.exp(o.d)-1)*100);return `${nm[o.i]} ${Math.abs(pct)}% ${pct>0?"wetter":"drier"}`;});
   return txt.length?"differs most in "+txt.join(", "):`close on all ${K} measures`;}
+// The date/scenario controls and the caveat sit between the answer and "See the details" once a place is shown (the same
+// order as the Organisms page). They are real nodes with their own listeners, so they are parked back in #ctlhome before
+// the result is redrawn and moved in again afterwards.
+const MOVABLE=["ctlbar","ssp-desc","pcaveat"];
+function parkControls(){const home=document.getElementById("ctlhome");if(home)for(const id of MOVABLE){const n=document.getElementById(id);if(n&&n.parentNode!==home)home.appendChild(n);}}
+function placeControls(el){const dg=el.querySelector("details.dig");if(dg)for(const id of MOVABLE){const n=document.getElementById(id);if(n)el.insertBefore(n,dg);}}
 function panel(){
+  parkControls();
   const el=document.getElementById("result");
   if(!cur){el.innerHTML=`<p class="muted small">Or tap any dot on the map. Each arrow runs from a place to where its future climate can be found today.</p>`;return;}
   const tt=D.targets[cur.t],c=cur.best,bs=cur.sig[c];const [ql,qc]=quality(bs);
@@ -500,7 +508,7 @@ function panel(){
   { const seg=(a,b)=>h.slice(a,b),hero=seg(0,iNex),nex=seg(iNex,iFacts),facts=seg(iFacts,iWorld),world=seg(iWorld,iSites),sites=seg(iSites,iCmp),cmp=seg(iCmp,iModels),rest=seg(iModels);
     const other=sites?`<section class="others"><h3>Other good matches</h3>${sites}</section>`:"";
     h=hero+`<details class="dig" data-k="dig"${op("dig")}><summary>See the details</summary><div class="dig-in">${cmp}${nex}${confH}${other}${world}${facts}${rest}</div></details>`; }
-  el.innerHTML=h;
+  el.innerHTML=h;placeControls(el);
   el.querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{S.gsel=+b.dataset.g;const q=cur.glob.sites[S.gsel];panel();draw();map.flyTo({center:[q[1],q[0]],zoom:4.2,duration:RM?0:1400});}));
   {const bh=el.querySelector("#backhome");if(bh)bh.addEventListener("click",()=>{S.gsel=-1;panel();draw();focusOn();});}
   el.querySelectorAll("details[data-k]").forEach(d=>d.addEventListener("toggle",()=>{d.open?OPEN.add(d.dataset.k):OPEN.delete(d.dataset.k);}));

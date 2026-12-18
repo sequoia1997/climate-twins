@@ -15,7 +15,7 @@ const gname = g => GROUPS[g] || (g ? g[0].toUpperCase() + g.slice(1).replace(/_/
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const phone = () => matchMedia("(max-width:820px) and (orientation:portrait)").matches;
 let ST = null, INFO = {}, PL = null, map = null, gl = null, glr = null, useLand = false, COL = null;
-const S = { sp: null, ssp: "ssp245", per: "2050", view: "change", disp: "unlimited", agree: false, novel: false, focus: "", q: "", figview: "abs", place: 0 };
+const S = { sp: null, ssp: "ssp245", per: "2100", view: "change", disp: "unlimited", agree: false, novel: false, focus: "", q: "", figview: "abs", place: 0 };
 const SHOWN = { sp: null, ssp: null };
 const T = {};                                   // timings for tests and the page-load report
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -209,7 +209,8 @@ const compass = b => ["north", "north-east", "east", "south-east", "south", "sou
 const PERLAB = () => "around " + S.per;
 const PERFULL = () => `around ${S.per} (${ST.periods[S.per]})`;
 const SSPN = { ssp126: "Low", ssp245: "Middle", ssp370: "High", ssp585: "Very high" };
-const SSPD = { ssp126: "Emissions fall quickly. Global warming about 1.8 \u00B0C by 2100.", ssp245: "A middle road: emissions peak mid-century, then fall. About 2.7 \u00B0C by 2100.", ssp370: "Emissions keep rising slowly. About 3.6 \u00B0C by 2100.", ssp585: "Emissions keep rising fast. About 4.4 \u00B0C by 2100." };
+// Same wording as the Places page (web/assets/places.js SSP_DESC); warming is the IPCC AR6 best estimate for 2081–2100.
+const SSPD = { ssp126: "emissions fall quickly. About 1.8 \u00B0C of global warming by 2100.", ssp245: "a middle road: emissions peak mid-century, then fall. About 2.7 \u00B0C by 2100.", ssp370: "emissions keep rising. About 3.6 \u00B0C by 2100.", ssp585: "emissions keep rising fast. About 4.4 \u00B0C by 2100; now widely considered unlikely." };
 const sspLabel = () => ST.ssps[S.ssp];
 const FLAG = "Climate suitability, not a forecast.";
 const KINDS = { bbs: "the North American Breeding Bird Survey", fia: "US Forest Inventory plots" };
