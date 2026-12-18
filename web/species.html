@@ -308,6 +308,42 @@ details.dig>summary:focus-visible{outline:3px solid var(--accent);outline-offset
 .foot{font-size:.8rem;color:var(--muted);margin-top:12px} .foot a{color:var(--ink)}
 #search{padding:10px 12px}
 @media (prefers-reduced-motion:reduce){details.dig>summary::after{transition:none}}
+
+/* ---- Liquid-glass chrome (Dec 2026): the map fills the window; the panel and the map's controls float over it as frosted
+   glass. Only floating chrome is glass; text inside stays on a dense frost for contrast. Solid where transparency is
+   reduced or backdrop blur is unsupported. ---- */
+:root{--glass:rgba(250,252,253,.74);--glass-strong:rgba(250,252,253,.86);--glass-edge:rgba(255,255,255,.85);--glass-line:rgba(255,255,255,.5);
+  --glass-shadow:0 22px 60px rgba(18,28,38,.20),0 3px 10px rgba(18,28,38,.10);--glass-blur:blur(28px) saturate(1.8);--field:rgba(255,255,255,.62)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(17,24,31,.70);--glass-strong:rgba(17,24,31,.84);--glass-edge:rgba(255,255,255,.16);
+  --glass-line:rgba(255,255,255,.07);--glass-shadow:0 22px 60px rgba(0,0,0,.45),0 3px 10px rgba(0,0,0,.3);--field:rgba(255,255,255,.07)}}
+:root[data-theme="dark"]{--glass:rgba(17,24,31,.70);--glass-strong:rgba(17,24,31,.84);--glass-edge:rgba(255,255,255,.16);--glass-line:rgba(255,255,255,.07);
+  --glass-shadow:0 22px 60px rgba(0,0,0,.45),0 3px 10px rgba(0,0,0,.3);--field:rgba(255,255,255,.07)}
+.glass,aside,#legend,#themebtn,#zoom,#sidetog,#minibar,.maplibregl-ctrl-group{background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-edge),inset 0 0 0 1px var(--glass-line);border-color:transparent}
+#legend{border-radius:18px} #themebtn{border:0}
+.maplibregl-ctrl-group,#zoom{border-radius:16px;overflow:hidden} .maplibregl-ctrl-group button,#zoom button{background:transparent}
+#search,input[type=search]{background:var(--field);border-color:var(--glass-line)}
+.modes{background:var(--field)}
+@media not all and (max-width:820px) and (orientation:portrait){
+  #app{display:block}
+  #mapwrap{position:absolute;inset:0}
+  aside{position:absolute;z-index:6;top:14px;right:14px;bottom:14px;height:auto;border:0;border-radius:26px}
+  .maplibregl-ctrl-top-right,#zoom{right:calc(var(--aside-w,420px) + 26px)}
+  #attrib{right:calc(var(--aside-w,420px) + 28px);bottom:6px;border-radius:999px;padding:2px 9px}
+  #sidetog{right:calc(var(--aside-w,420px) + 14px - 15px)}
+  :root.panel-hidden .maplibregl-ctrl-top-right,:root.panel-hidden #zoom,:root.panel-hidden #attrib{right:12px}
+}
+@media (max-width:820px) and (orientation:portrait){
+  aside{border-radius:26px 26px 0 0;background:var(--glass-strong)}
+}
+#sheethead{background:var(--glass-strong);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom-color:var(--glass-line)}
+.maplibregl-ctrl-group button:not(:disabled) .maplibregl-ctrl-icon{opacity:1}
+@media (prefers-reduced-transparency:reduce){
+  .glass,aside,#legend,#themebtn,#zoom,#sidetog,#minibar,.maplibregl-ctrl-group{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass,aside,#legend,#themebtn,#zoom,#sidetog,#minibar,.maplibregl-ctrl-group{background:var(--panel)}
+}
 </style>
 </head>
 <body>

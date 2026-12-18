@@ -571,7 +571,7 @@ function styleShift() {
   map.setPaintProperty("shift-case", "line-color", pan); map.setPaintProperty("shift-line", "line-color", ink);
   map.setPaintProperty("shift-a", "circle-stroke-color", ink); map.setPaintProperty("shift-a", "circle-color", pan); map.setPaintProperty("shift-b", "circle-color", ink); map.setPaintProperty("shift-b", "circle-stroke-color", pan);
 }
-const padFor = () => phone() ? { top: 56, left: 16, right: 16, bottom: Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-h")) || 300) + 24 } : { top: 56, left: 24, right: 24, bottom: 40 };
+const padFor = () => phone() ? { top: 56, left: 16, right: 16, bottom: Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-h")) || 300) + 24 } : { top: 56, left: 24, right: Math.round((($("panel") || {}).getBoundingClientRect ? $("panel").getBoundingClientRect().width : 0) + 40), bottom: 40 };   // the glass panel floats over the right of the map
 function update(reload, refit) {
   if (!S.sp || !INFO[S.sp]) return;
   if (!I().ssps.includes(S.ssp)) S.ssp = I().ssps[0];

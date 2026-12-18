@@ -4,6 +4,13 @@ Changes to Climate Twins, newest first. Data updates are added automatically eac
 
 <!-- entries -->
 
+## 18 December 2026: glass
+
+- **The map fills the screen.** On a computer the panel now floats over the map as a frosted glass sheet, and the map's buttons, theme toggle and legend float as glass too. Places and species still centre in the part of the map you can see.
+- **Phones get the same glass bottom sheet,** frosted more densely so the text stays easy to read.
+- **Both halves match:** the same question size, buttons, wording and order on Places and Organisms, and both open on around 2100 with the same scenario descriptions.
+- If your device is set to reduce transparency, the panel is solid instead.
+
 ## 18 December 2026: one answer first
 
 - **Each result now opens with a single answer in large type.** Places names your town's climate twin ("most like today's climate in **Conway, SC**"), underlined in its closeness colour from the map. Organisms shows the species photo and how much land its climate is projected to cover ("**16% more land**"), underlined in the map's gained or lost colour.

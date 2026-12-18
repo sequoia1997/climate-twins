@@ -771,16 +771,19 @@ function legend(){const el=document.getElementById("legend");if(!el)return;
   el.innerHTML=`<div class="lg-title">How alike to ${esc(tt.n)}, ${PL()} (σ)${info}</div>${bar(7,BOUNDS.slice(0,8))}`+key(rows);}
 function refresh(){gwlSync();{const mp=document.getElementById("mper"),ms=document.getElementById("mssp");if(mp){mp.value=S.per;ms.value=S.ssp;}document.querySelectorAll(".pk-per").forEach(x=>x.value=S.per);document.querySelectorAll(".pk-ssp").forEach(x=>x.value=S.ssp);}S.cmp=0;S.gsel=-1;hideTip();compute();panel();legend();updateMapLayers();draw();}
 (()=>{const as=document.querySelector("aside"),bar=()=>document.getElementById("ctlbar");if(as)as.addEventListener("scroll",()=>{const b=bar();if(b)b.classList.toggle("stuck",as.scrollTop>(b.offsetTop-30));},{passive:true});})();
+// Width the floating glass panel covers on the right of the map (desktop), so centring and fitting use the visible part.
+function deskRight(){const a=document.querySelector("aside");return document.documentElement.classList.contains("panel-hidden")||!a?0:Math.round(a.getBoundingClientRect().width+28);}
+function deskPad(){if(typeof map!=="undefined"&&map&&map.setPadding&&!matchMedia("(max-width:820px) and (orientation:portrait)").matches)map.setPadding({top:0,left:0,bottom:0,right:deskRight()});}
 const SIDE=(()=>{const root=document.documentElement,btn=document.getElementById("sidetog");
   const set=h=>{root.classList.toggle("panel-hidden",h);const t=h?"Show the panel":"Hide the panel";
     btn.setAttribute("aria-expanded",String(!h));btn.setAttribute("aria-label",t);btn.title=t;
-    if(typeof map!=="undefined"&&map)requestAnimationFrame(()=>map.resize());};
+    if(typeof map!=="undefined"&&map)requestAnimationFrame(()=>{map.resize();deskPad();});};
   btn.addEventListener("click",()=>set(!root.classList.contains("panel-hidden")));
   return{set,get hidden(){return root.classList.contains("panel-hidden")}};})();
 const SHEET=(()=>{const mq=matchMedia("(max-width:820px) and (orientation:portrait)"),as=document.querySelector("aside"),hd=document.getElementById("sheethead"),g=document.getElementById("grab"),tog=document.getElementById("sh-tog"),root=document.documentElement;
   let state="peek",last="peek",drag=null;
   const H=()=>{const vh=innerHeight;return{hidden:Math.round(hd.getBoundingClientRect().height)+2,peek:Math.round(Math.min(300,Math.max(230,vh*0.34))),half:Math.round(vh*0.6),full:Math.round(vh-48)};};
-  const pad=h=>{if(typeof map!=="undefined"&&map&&map.setPadding)map.setPadding({top:0,left:0,right:0,bottom:mq.matches?h:0});};
+  const pad=h=>{if(typeof map!=="undefined"&&map&&map.setPadding)map.setPadding({top:0,left:0,right:mq.matches?0:deskRight(),bottom:mq.matches?h:0});};
   function set(st){if(!mq.matches)return;if(st!=="hidden")last=st;state=st;const h=H()[st];root.style.setProperty("--sheet-h",h+"px");pad(h);
     as.classList.toggle("full",st==="full");as.classList.toggle("collapsed",st==="hidden");root.classList.toggle("sheet-hidden",st==="hidden");
     if(st==="hidden")as.scrollTop=0;
@@ -957,6 +960,7 @@ function makeMap(){
     minZoom:innerWidth<600?0.8:1.5,maxZoom:10,dragRotate:false,pitchWithRotate:false,touchPitch:false,attributionControl:false});
   map.touchZoomRotate.disableRotation();
   if(SHEET.on){SHEET.set("peek");map.fitBounds([[-124.8,24.4],[-66.9,49.4]],{padding:24,animate:false});}
+  else{deskPad();map.fitBounds([[-124.8,24.4],[-66.9,49.4]],{padding:24,animate:false});}
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");
   styleTimer=setTimeout(()=>{if(!mapReady){usingFallback=true;setBaseStyle();}},8000);
   setAttrib();
