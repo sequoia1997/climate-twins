@@ -83,7 +83,7 @@ def interp_weights(lat, lon, lsm):
 
 # ------------------------------------------------------------------------------------------ matched-resolution cells
 DEG = 0.25
-TC_PER_CELL = 6                                         # TerraClimate 1/24° pixels per 0.25° cell side
+TC_PER_CELL = 7.5                                       # TerraClimate 1/30° pixels per 0.25° cell side
 
 
 def land_params(cfg):
@@ -132,31 +132,43 @@ def candidate_cells(lat, lon, max_km=50.0):
     return np.unique(np.concatenate(parts)) if parts else np.zeros(0, np.int64)
 
 
-def box_pixels(flat, per=TC_PER_CELL, nlat=4320, nlon=8640):
-    """Row and column indices (n, per*per) of the 1/24° TerraClimate pixels inside each 0.25° ERA5 cell. TerraClimate
-    pixel r spans latitudes 90 - r/24 .. 90 - (r+1)/24 and column c longitudes -180 + c/24 .. -180 + (c+1)/24, so ERA5
-    cell (i, j), centred on (90 - i/4, j/4) with half-width 1/8°, holds rows 6i-3 .. 6i+2 and columns 6j+4317 .. 6j+4322
-    (mod 8640) exactly. Rows beyond the poles are clipped (repeats; irrelevant for places)."""
+def box_pixels(flat, per=TC_PER_CELL):
+    """Row and column indices and weights (n, m) of the TerraClimate pixels under each 0.25° ERA5 cell; a weight is the
+    share of the pixel that lies inside the cell. With per pixels to a cell side, pixel r spans latitudes
+    90 - r / (4 per) .. 90 - (r + 1) / (4 per) and column c longitudes from -180, so ERA5 cell (i, j), centred on
+    (90 - i / 4, j / 4), covers rows per (i - 1/2) .. per (i + 1/2) and columns per (j + 720 - 1/2) .. per (j + 720 + 1/2).
+    Rows beyond the poles get weight 0; columns wrap."""
     flat = np.asarray(flat, np.int64)
     i, j = flat // NLON, flat % NLON
-    h = per // 2
-    o = np.arange(per)
-    rows = np.clip(i[:, None] * per - h + o[None, :], 0, nlat - 1)
-    cols = np.mod(j[:, None] * per + nlon // 2 - h + o[None, :], nlon)
-    R = np.repeat(rows, per, axis=1)
-    Cc = np.tile(cols, (1, per))
-    return R, Cc
+    nlat, nlon = int(round(per * (NLAT - 1))), int(round(per * NLON))
+    o = np.arange(int(np.ceil(per)) + 1)
+
+    def side(centre):
+        lo = per * (centre - 0.5)
+        p = np.floor(lo + 1e-9).astype(np.int64)[:, None] + o[None, :]
+        return p, np.clip(np.minimum(p + 1, (lo + per)[:, None]) - np.maximum(p, lo[:, None]), 0, 1)
+
+    r, wr = side(i.astype(float))
+    c, wc = side(j + NLON / 2.0)
+    wr = np.where((r < 0) | (r >= nlat), 0, wr)
+    r = np.clip(r, 0, nlat - 1)
+    c = np.mod(c, nlon)
+    n = len(o)
+    return np.repeat(r, n, axis=1), np.tile(c, (1, n)), np.repeat(wr, n, axis=1) * np.tile(wc, (1, n))
 
 
-def box_means(a, R, Cc):
-    """Mean of the finite (land) pixels of the 2-D field a in each box; returns (mean (n,), land pixel count (n,)). NaN
-    where a box has no land pixel."""
-    b = a[R, Cc]
-    ok = np.isfinite(b)
-    n = ok.sum(1)
-    with np.errstate(invalid="ignore"):
-        m = np.where(ok, b, 0).sum(1) / np.maximum(n, 1)
-    return np.where(n > 0, m, np.nan), n
+def box_means(a, R, Cc, W):
+    """Weighted mean of the finite (land) pixels of the 2-D field a in each box; returns (mean (n,), land share of the box
+    (n,)). NaN where a box has no land pixel."""
+    return weighted(a[R, Cc], W)
+
+
+def weighted(b, W):
+    """box_means for pixel values b (n, m) already picked from the grid."""
+    w = np.where(np.isfinite(b), W, 0.0)
+    n = w.sum(1)
+    m = (np.where(w > 0, b, 0.0) * w).sum(1) / np.maximum(n, 1e-12)
+    return np.where(n > 1e-9, m, np.nan), n / W.sum(1)
 
 
 def _read(arr, i, tries=6):

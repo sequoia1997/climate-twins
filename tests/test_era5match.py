@@ -77,16 +77,21 @@ def test_candidate_cells_cover_every_land_cell():
 
 # ------------------------------------------------------------------------------------------ TerraClimate boxes
 def test_box_pixels_are_exactly_the_cell_footprint():
-    tc_lat = 90 - (np.arange(4320) + 0.5) / 24
-    tc_lon = -180 + (np.arange(8640) + 0.5) / 24
+    n = 4 * ERA5.TC_PER_CELL                              # TerraClimate pixels per degree
+    tc_lat = 90 - (np.arange(int(180 * n)) + 0.5) / n
+    tc_lon = -180 + (np.arange(int(360 * n)) + 0.5) / n
     for i, j in ((300, 0), (300, 719), (300, 720), (361, 1439), (100, 5)):
-        R, Cc = ERA5.box_pixels([i * ERA5.NLON + j])
-        assert R.shape == (1, 36)
+        R, Cc, W = ERA5.box_pixels([i * ERA5.NLON + j])
         la, lo = cell_centre(i, j)
-        assert np.all(np.abs(tc_lat[R[0]] - la) < 0.125)
+        dlat = tc_lat[R[0]] - la
         dlon = (tc_lon[Cc[0]] - lo + 180) % 360 - 180
-        assert np.all(np.abs(dlon) < 0.125)
-        assert len(set(zip(R[0].tolist(), Cc[0].tolist()))) == 36
+        half = 0.5 / n
+        olat = np.clip(np.minimum(dlat + half, 0.125) - np.maximum(dlat - half, -0.125), 0, None) * n    # share inside
+        olon = np.clip(np.minimum(dlon + half, 0.125) - np.maximum(dlon - half, -0.125), 0, None) * n
+        assert np.allclose(W[0], olat * olon, atol=1e-6)
+        assert np.isclose(W.sum(), ERA5.TC_PER_CELL ** 2)                                                 # the whole cell
+        used = [p for p, w in zip(zip(R[0].tolist(), Cc[0].tolist()), W[0]) if w > 0]
+        assert len(set(used)) == len(used)
 
 
 def test_box_means_land_only():
@@ -96,9 +101,14 @@ def test_box_means_land_only():
     a[0, 0] = np.nan
     R = np.repeat(np.arange(6), 6)[None]
     Cc = np.tile(np.arange(6), 6)[None]
-    m, n = ERA5.box_means(a, R, Cc)
-    assert m[0] == 2.0 and n[0] == 18
-    m, n = ERA5.box_means(np.full((20, 30), np.nan), R, Cc)
+    W = np.ones((1, 36))
+    m, n = ERA5.box_means(a, R, Cc, W)
+    assert m[0] == 2.0 and n[0] == 0.5
+    a[5, 0:6] = 8.0                                       # edge pixels count by the share inside the box
+    W[0, 30:] = 0.5
+    m, n = ERA5.box_means(a, R, Cc, W)
+    assert np.isclose(m[0], (12 * 2 + 3 * 8) / 15) and np.isclose(n[0], 15 / 33)
+    m, n = ERA5.box_means(np.full((20, 30), np.nan), R, Cc, W)
     assert np.isnan(m[0]) and n[0] == 0
 
 

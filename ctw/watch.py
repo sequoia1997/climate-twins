@@ -77,6 +77,7 @@ def hosts(cfg) -> list[str]:
     y = 2020
     urls = {
         "TerraClimate": s["terraclimate"].format(v="tmax", y=y),
+        "TerraClimate 1.0 baseline tiles (this repository's release)": s["baseline_tiles"].format(name="basem_r0c0.npz"),
         "AdaptWest normals": s["adaptwest"],
         "CMIP6 catalogue (Pangeo)": s["pangeo_catalog"],
         "GeoNames": s["geonames"],

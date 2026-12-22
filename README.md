@@ -57,13 +57,18 @@ kept in `archive/` for the record.
 | **Publish organisms** (`species-publish.yml`) | When organism data changes, or by hand | Nothing routine. It needs the R2 secrets below. |
 | **Watch upstream data** (`watch.yml`) | The 1st of each month | Read the issue it opens, if any (a new TerraClimate year, a corrected climate-model dataset, CMIP7 arriving). |
 
-The rebuild downloads every source again (TerraClimate, AdaptWest, PRISM, 24 CMIP6 models), recomputes all
+The rebuild downloads the sources again (TerraClimate 1.1, AdaptWest, PRISM, 24 CMIP6 models), recomputes all
 matches, checks the result and opens a pull request labelled **routine** or **needs review**:
 
 - **routine**: counts are right, today's climate finds itself, and matches moved little from the last release.
 - **needs review**: more than 10% of best matches moved over 500 km, typical σ changed by more than 0.25, or
   the method version changed. Read `site/data/report.md` in the pull request before merging.
 - If the build breaks, you get an issue instead and the live site is untouched.
+
+One source is kept here instead of downloaded: the 1991-2020 TerraClimate 1.0 averages every match starts from
+(`data/baseline_v10.npz`), because their server is gone and version 1.1 is further from weather stations. Version 1.1
+supplies only the change in the most recent ten years. Places added later also read the `basem_*` files of the
+`species-pilot-data` release, so keep that release. Details: `docs/baseline-archive/README.md`.
 
 Nothing reaches the live site until you merge.
 

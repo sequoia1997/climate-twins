@@ -345,6 +345,8 @@ def run(cfg=None):
     summary.update(selfchk_median=round(float(np.nanmedian(R["selfchk"])), 3), tc_check_median=round(float(np.nanmedian(R["tc_check"])), 3),
                    unusable=T.label[bad].tolist(), floored=R["floored"].tolist(), cc_fill=R["cc_fill"].tolist(),
                    recent_years=R["rec_years"].tolist(), recent_dt_median=round(float(np.nanmedian(R["recent"][~bad, :8])), 3), n_models=len(ms), gwl_now=common["gwl"]["now"], sealevel_places=len(sl["places"]) if sl else 0)
+    if int(R["n_kept"]) >= 0:                                       # present climate from the archived TerraClimate 1.0 (ctw/archive.py)
+        summary["baseline"] = {"archived": int(R["n_kept"]), "added": R["added"].tolist()}
     from . import nexcheck as NEXC                                  # source of each model's change (NEX-GDDP or CMIP6), read by validate/site
     summary["deltas"] = NEXC.delta_summary(cfg, R, [m["name"] for m in ms], bad, T.g.values)
     if XN and C.work("extra_sensitivity.json").exists():

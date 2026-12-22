@@ -7,7 +7,7 @@ author_family = "Climate Twins"
 author_given = ""
 author_initials = ""
 # Bump the method version when the method changes. The data version is the build date.
-method_version = "10.0"           # bump to 11.0 (and add a CHANGELOG entry) in the same change that sets [matching] extra
+method_version = "10.1"           # bump to 11.0 (and add a CHANGELOG entry) in the same change that sets [matching] extra
 # Public address of this repository, shown on the methods page (e.g. "https://github.com/yourname/climate-twins").
 repo_url = ""
 # Public address of the site, used in link previews. Change it here if you move to your own domain.
@@ -15,6 +15,9 @@ site_url = "https://climatetwins.org"
 
 [baseline]
 years = [1991, 2020]            # present-day normals; switch to [2001, 2030] once those normals exist
+# The final edition of TerraClimate v1.0 for those years, kept here because its server is gone and v1.1 is further from weather
+# stations (ctw/archive.py, docs/baseline-archive). "" = take the whole baseline from [sources] terraclimate instead.
+archive = "data/baseline_v10.npz"
 
 [periods]
 keys = ["2050", "2100"]
@@ -157,7 +160,8 @@ years = 10                     # "already happening": the latest N complete year
 end = "auto"                   # latest complete TerraClimate year, or a year number
 
 [sources]
-terraclimate = "https://climate.northwestknowledge.net/TERRACLIMATE-DATA/TerraClimate_{v}_{y}.nc"
+terraclimate = "https://thredds.northwestknowledge.net/thredds/fileServer/TERRACLIMATE_ALL/data/TerraClimate_{v}_{y}.nc"   # v1.1 (November 2026): the change since 1991-2020
+baseline_tiles = "https://github.com/sequoia1997/climate-twins/releases/download/species-pilot-data/{name}"   # native 1/24° baseline (temperature, precipitation), for places added later
 adaptwest = "https://s3-us-west-2.amazonaws.com/www.cacpd.org/CMIP6v73/normals/Normal_1991_2020_monthly.zip"
 prism = "https://data.prism.oregonstate.edu/time_series/us/an/4km/{v}/monthly/{y}/prism_{v}_us_25m_{y}{m:02d}.zip"
 pangeo_catalog = "https://storage.googleapis.com/cmip6/pangeo-cmip6.csv"

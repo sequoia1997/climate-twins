@@ -19,6 +19,7 @@ import numpy as np
 from pyproj import Transformer
 from scipy.spatial import cKDTree
 from . import common as C
+from . import archive as AR
 from . import features as F
 from . import baselines as BL
 from . import era5 as ERA5                            # (not E: run() uses E for the number of ensembles)
@@ -191,6 +192,7 @@ def run(cfg=None):
     tc = {v: C.load(C.work("terraclimate", f"{v}.npz")) for v in ALLM}
     for v in ALLM:
         assert list(tc[v]["labels"]) == T.label.tolist(), f"TerraClimate {v} was built for different places"
+    tc, arow = AR.overlay(cfg, T, tc)                                # 1991-2020 normals: the archived TerraClimate v1.0, if configured
     y_first = int(tc["tmax"]["y_first"]); latest = int(tc["tmax"]["latest"])
     aw = C.load(C.work("adaptwest.npz"))
     pr = C.load(C.work("prism.npz"))
@@ -237,7 +239,7 @@ def run(cfg=None):
     bsel = (years_tc >= b0) & (years_tc <= b1)
     with np.errstate(invalid="ignore"), __import__("warnings").catch_warnings():
         __import__("warnings").simplefilter("ignore")
-        tcbase = {v: np.nanmean(tc[v]["series"][:, bsel], axis=1).astype("float64") for v in ALLM}      # (NT, 12)
+        tcbase = {v: np.asarray(tc[v]["base"] if "base" in tc[v] else np.nanmean(tc[v]["series"][:, bsel], axis=1), "float64") for v in ALLM}      # (NT, 12)
     base_m = {v: tcbase[v].copy() for v in ALLM}
     naT = G == 0
     for v in ("tmax", "tmin", "ppt"):
@@ -246,8 +248,12 @@ def run(cfg=None):
     tcvec = C.seasonalize({v: tcbase[v].T for v in ALLM}).T
     base_years = list(range(b0, b1 + 1))
     icv_src = np.where(T.domain.values == "conus", "PRISM", "TerraClimate")
+    kept = {} if arow is None else AR.variability(cfg, arow, midx)     # places whose variability is in the archive
     icv = []
     for k in range(NT):
+        if k in kept:
+            icv.append(base_years)
+            continue
         sv = C.seasonal_years({v: tc[v]["series"][k] for v in ALLM}, years_tc, base_years)
         if icv_src[k] == "PRISM":
             sy = C.seasonal_years({v: pr[v][k] for v in ("tmax", "tmin", "ppt")}, pr["years"], base_years)
@@ -259,6 +265,11 @@ def run(cfg=None):
     LMS = {}
     SH, TR, icvsd, floored = [None] * NT, [None] * NT, np.full((NT, NVX), np.nan), []
     for k in np.where(~bad)[0]:
+        if k in kept:
+            SH[k], TR[k], icvsd[k], nfl = kept[k]
+            if nfl:
+                floored.append((T.label[k], nfl))
+            continue
         L = C.transform(icv[k])
         Lm, nfl = C.floor_icv(L[:, midx], mcfg["floor"])
         if nfl:
@@ -483,14 +494,14 @@ def run(cfg=None):
     n_rec = cfg["recent"]["years"]
     rec_years = [y for y in range(latest - n_rec + 1, latest + 1) if y in set(years_tc.tolist())]
     base_have = [y for y in base_years if y in set(years_tc.tolist())]
-    recent = np.full((NT, NVX), np.nan)
+    recent = np.full((NT, NVX), np.nan); rec_base = recent.copy()
     rec_sig = np.full(NT, np.nan, "float32")
     tc_check = np.full(NT, np.nan, "float32")
     for k in np.where(~bad)[0]:
         ser = {v: tc[v]["series"][k] for v in ALLM}
         rv = np.nanmean(C.seasonal_years(ser, years_tc, rec_years), 0)
         bv = np.nanmean(C.seasonal_years(ser, years_tc, base_have), 0)
-        recent[k] = rv - bv
+        recent[k], rec_base[k] = rv - bv, bv
         a, b = SH[k].project(C.transform(rv)[midx])[0], SH[k].project(C.transform(bv)[midx])[0]
         rec_sig[k] = C.chi_to_sigma(np.sqrt(((a - b) ** 2).sum()), SH[k].k)[0]
         if G[k] == 0:
@@ -499,7 +510,7 @@ def run(cfg=None):
             tc_check[k] = C.chi_to_sigma(np.sqrt(((a - b) ** 2).sum()), SH[k].k)[0]
     recent[:, C.NV:] = 0.0                                               # the page shows recent change for the 16 standard measures only
     rec_anom = C.transform(recent)                                       # precipitation anomaly as a log ratio
-    rec_anom[:, C.PPT] = np.log((np.maximum(tcvec[:, C.PPT] + recent[:, C.PPT], 0) + 1) / (tcvec[:, C.PPT] + 1))
+    rec_anom[:, C.PPT] = np.log((np.maximum(rec_base[:, C.PPT] + recent[:, C.PPT], 0) + 1) / (rec_base[:, C.PPT] + 1))    # both from the yearly series
     C.log.info("recent climate %d-%d; self-check median %.2f sigma; TerraClimate vs AdaptWest median %.2f sigma",
                rec_years[0], rec_years[-1], np.nanmedian(selfchk), np.nanmedian(tc_check))
 
@@ -583,5 +594,6 @@ def run(cfg=None):
            gglob_a=np.array([gglob[x]["a"] for x in ggk], "int32"), gglob_n=np.array([gglob[x]["n"] for x in ggk], "int32"),
            gglob_cells=np.array([gglob[x]["cells"] + [-1] * (ns - len(gglob[x]["cells"])) for x in ggk], "int32").reshape(-1, ns),
            gglob_sig=np.array([gglob[x]["sig"] + [np.nan] * (ns - len(gglob[x]["sig"])) for x in ggk], "float32").reshape(-1, ns),
+           n_kept=np.array(-1 if arow is None else len(kept)), added=np.array([] if arow is None else T.label[arow < 0].tolist(), dtype=str),
            latest=np.array(latest), data_years=np.array([b0, b1]), **nxkw)
     C.log.info("analogs done (%.0fs)", time.time() - t0)

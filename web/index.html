@@ -117,7 +117,7 @@
     <details class="settings about plus"><summary>About this map and method</summary>
 <h3>How this works</h3>
       <p>For each place, the projected climate (averaged over 2041–2060 for “2050” and 2081–2100 for “2100”, the IPCC's standard mid-century and end-of-century periods) is the place's 1991–2020 climate plus the change simulated by CMIP6 climate models. That future climate is compared with today's (1991–2020) climate in every 15 km grid cell across the United States, Canada and Mexico.</p>
-      <p><strong>Cities outside North America</strong> are compared with today's climate everywhere on Earth's land (except Antarctica), in cells of 0.5° (about 55 km). Their present climate, and the global cells, come from TerraClimate 1991–2020; the same 24 climate models and the same method are used.</p>
+      <p><strong>Cities outside North America</strong> are compared with today's climate everywhere on Earth's land (except Antarctica), in cells of 0.5° (about 55 km). Their present climate, and the global cells, come from TerraClimate 1.0, 1991–2020; the same 24 climate models and the same method are used.</p>
       <p>The comparison uses 14 numbers: average daily high, average nightly low and total precipitation for each season, plus how humid it is (dewpoint) in December–February and June–August. Differences are measured against how much each season normally varies from year to year at the place itself, then expressed as <em>sigma dissimilarity</em> (Mahony et al. 2017), the method Fitzpatrick &amp; Dunn used for their 2019 map of 540 North American cities.</p>
       <ul>
         <li><strong>Under 1σ:</strong> the two climates are as alike as two ordinary years at the same place.</li>
@@ -139,7 +139,7 @@
         <li>Where a season has almost no rain in any year (Lima, Cairo), its year-to-year variation is set to a small minimum (about 10%) so the comparison stays defined.</li>
       </ul>
 <h3>Data and sources</h3>
-      <p>Today's climate: AdaptWest/ClimateNA 1991–2020 monthly normals (1 km, averaged to 15 km; place values use the 1 km cells within 10 km). Year-to-year variability: PRISM monthly 4 km, 1991–2020, detrended (lower 48); TerraClimate elsewhere. Future change: 24 CMIP6 models (Pangeo archive), 2041–2060 and 2081–2100 minus 1991–2020, land-weighted. Worldwide matches and cities outside North America: TerraClimate 1991–2020 monthly (1/24°), averaged to 0.5° for the global pool and within 10 km for each city. Places: GeoNames; national capitals: Natural Earth. Basemap: OpenFreeMap, built from OpenStreetMap data. Backup outlines: Natural Earth.</p>
+      <p>Today's climate: AdaptWest/ClimateNA 1991–2020 monthly normals (1 km, averaged to 15 km; place values use the 1 km cells within 10 km). Year-to-year variability: PRISM monthly 4 km, 1991–2020, detrended (lower 48); TerraClimate 1.0 elsewhere. Future change: 24 CMIP6 models (Pangeo archive), 2041–2060 and 2081–2100 minus 1991–2020, land-weighted. Worldwide matches and cities outside North America: TerraClimate 1.0, 1991–2020 monthly (1/24°), averaged to 0.5° for the global pool and within 10 km for each city. Change in the most recent ten years: TerraClimate 1.1. Places: GeoNames; national capitals: Natural Earth. Basemap: OpenFreeMap, built from OpenStreetMap data. Backup outlines: Natural Earth.</p>
       <p>Mahony, C.R. et al. (2017) Global Change Biology 23:3934. Fitzpatrick, M.C. &amp; Dunn, R.R. (2019) Nature Communications 10:614. Hausfather, Z. et al. (2022) Nature 605:26.</p>
       <p id="modelslist" class="small"></p>
     

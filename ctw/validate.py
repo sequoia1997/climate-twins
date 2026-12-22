@@ -69,6 +69,9 @@ def run(cfg=None, previous=None) -> int:
         out.append(("✅ " if ok else "❌ ") + msg)
         if not ok:
             problems.append(msg)
+    if B := S.get("baseline"):
+        out.append(f"ℹ️ Present climate from the archived TerraClimate 1.0: {B['archived']} places"
+                   + (f"; added since, from its native grid: {', '.join(B['added'][:20])}" if B["added"] else ""))
     # BEGIN era5-agreement: independent ERA5 cross-check of the baselines (advisory, never fails the build)
     E5 = S.get("era5")
     if E5:
