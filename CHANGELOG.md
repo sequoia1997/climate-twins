@@ -4,6 +4,15 @@ Changes to Climate Twins, newest first. Data updates are added automatically eac
 
 <!-- entries -->
 
+## 22 December 2026: lighter, clearer glass
+
+- **A new look across the whole site.** One clean typeface, the panel on the left, and the date and emissions switches in a single glass bar along the top of the map, where they work the same on Places and Organisms.
+- **Less to read before the answer.** Inside the panel there are no boxes, only the question, the answer in large type with a soft glow in its map colour, and "See the details" for everything else.
+- **On phones** the Places and Organisms switch floats at the top of the map, and on Organisms the date, emissions and map-view switches sit in the sheet under the answer.
+- **How it works and What's new** match the maps, with the same glass bar at the top for moving around the site.
+- **Fixes:** the Organisms page said there were four emissions futures to choose from; there are two. The site no longer mentions fungi, which it does not have yet. A link straight to the feedback form no longer opens the welcome on top of it. An organism photo that fails to load gets a second try before it is hidden. Area changes now read in the same units as the areas themselves.
+- **Behind the scenes:** a new address for one of the cross-check datasets (CHELSA), which had moved, and small fixes to the scheduled data jobs.
+
 ## 18 December 2026: iNaturalist credit
 
 - **Thanks to iNaturalist observers.** Many organism records are research-grade iNaturalist observations that reach the site through GBIF. The Organisms page and the methods page now say so, and each organism has a link to see it on iNaturalist.

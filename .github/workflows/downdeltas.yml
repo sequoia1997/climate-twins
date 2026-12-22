@@ -74,8 +74,9 @@ jobs:
         run: |
           d=$(date +%F); b="downdeltas-update-$d"
           git config user.name "climate-twins-bot"; git config user.email "actions@users.noreply.github.com"
-          git checkout -b "$b"
           git add data/downdeltas.npz
+          if git diff --cached --quiet; then echo "data/downdeltas.npz is unchanged: nothing to propose"; exit 0; fi
+          git checkout -b "$b"
           git commit -m "Downscaled changes update $d (WorldClim 2.1 CMIP6, AdaptWest)"
           git push -f origin "$b"
           body="Yearly refresh of \`data/downdeltas.npz\`: monthly changes from WorldClim 2.1 CMIP6 and AdaptWest downscaled CMIP6, used by the next data rebuild's model-resolution check (\`python -m ctw nexcheck\`). Only this file changes; nothing goes live."

@@ -40,7 +40,7 @@ def run(cfg=None) -> int:
         items.append(f"Could not check the CMIP6 catalogue: {e}")
     try:
         r = C.http().get(cfg["sources"]["esgf_search"], params={"mip_era": "CMIP7", "variable_id": "tasmax", "limit": 0,   # CMIP7 is tagged by mip_era, not project
-                                                                   "format": "application/solr+json"}, timeout=60)
+                                                                   "format": "application/solr+json"}, timeout=150)
         n = r.json()["response"]["numFound"]
         if n:
             items.append(f"**CMIP7 is arriving:** {n} monthly maximum-temperature datasets are on ESGF. When scenario runs from "
@@ -96,7 +96,7 @@ def hosts(cfg) -> list[str]:
 def new_products() -> list[str]:
     """Newer versions of datasets the site could use. Each hit is a prompt for a decision, not an automatic change."""
     out = []
-    if _probe("https://os.unil.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1991-2020/"
+    if _probe("https://zhc-c.s3.cloud.switch.ch/chelsa02/chelsa/global/climatologies/tasmax/1991-2020/"
               "CHELSA_tasmax_01_1991-2020_V.2.1.tif"):
         out.append("**CHELSA 1991-2020 climatologies are published:** switch CHELSA_URL in ctw/baselines.py to 1991-2020 so "
                    "the cross-check uses the same period as the baseline.")

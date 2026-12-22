@@ -20,7 +20,7 @@ def make_site(dst: Path):
     (dst / "species" / "basemap.js").write_bytes((ROOT / "web" / "species" / "basemap.js").read_bytes())
     (dst / "species" / "land.cts").write_bytes((ROOT / "web" / "species" / "land.cts").read_bytes())
     (dst / "species" / "app.js").write_text((ROOT / "web" / "species" / "app.js").read_text())
-    for f in (ROOT / "web" / "assets").glob("*.js"):                                     # theme.js, shared.js, methods.js, ...
+    for f in [*(ROOT / "web" / "assets").glob("*.js"), *(ROOT / "web" / "assets").glob("*.css")]:   # theme.js, shared.js, ui.css, organisms.css, ...
         (dst / f.name).write_text(f.read_text())
     R2 = "https://species.climatetwins.org/"
     import re as _re
@@ -160,8 +160,8 @@ async def main():
             chips = await pg.inner_text("#browse")
             if "_" in chips: fails.append(f"{name}: raw group label in chips {chips!r}")
             # top-level toggle + taxonomy drill-down
-            if await pg.locator("nav.modes a[aria-current=page]").inner_text() != "Organisms": fails.append(f"{name}: modes toggle missing or wrong current")
-            if await pg.locator("nav.modes a[href='./']").count() != 1: fails.append(f"{name}: no link back to climate twins")
+            if await pg.locator("nav.modes:visible a[aria-current=page]").inner_text() != "Organisms": fails.append(f"{name}: modes toggle missing or wrong current")
+            if await pg.locator("nav.modes:visible a[href='./']").count() != 1: fails.append(f"{name}: no link back to climate twins")
             if not await pg.evaluate("document.getElementById('pickdet').open"): await pg.click("#pickdet > summary")
             await pg.fill("#search", ""); await pg.wait_for_timeout(150)
             n0 = await pg.locator("#results li").count()

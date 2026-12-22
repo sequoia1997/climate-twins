@@ -4,6 +4,7 @@ pandas>=2.2
 requests>=2.32
 xarray>=2024.6,<2026.9      # 2026.9 passes zarr_format to zarr 2.x open_group and breaks every CMIP6 read (zarr is pinned <3)
 zarr>=2.17,<3
+numcodecs>=0.15.2          # GHSA-jqc8-qjfv-5m6r: earlier versions can run code through the Pickle codec
 fsspec>=2024.6
 gcsfs>=2024.6
 aiohttp>=3.9

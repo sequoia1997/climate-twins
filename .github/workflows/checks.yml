@@ -23,7 +23,7 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - name: Install
         run: |
-          pip install --retries 10 --timeout 60 -r requirements.txt pytest playwright lightgbm scikit-learn pyarrow pillow
+          pip install --retries 10 --timeout 60 -r requirements.txt pytest playwright lightgbm "scikit-learn<1.14" pyarrow pillow
           python -m playwright install --with-deps chromium
           mkdir -p /tmp/maplibre && cd /tmp/maplibre && npm pack maplibre-gl@5.24.1 --silent && tar xzf maplibre-gl-5.24.1.tgz
       - name: Python tests

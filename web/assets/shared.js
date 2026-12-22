@@ -8,5 +8,5 @@ document.querySelectorAll(".modes a").forEach(a => a.addEventListener("click", (
   d.addEventListener("close", remember);
   document.getElementById("welcomego").addEventListener("click", function () { remember(); d.close(); });
   document.addEventListener("click", function (e) { if (e.target.closest("[data-welcome]")) { e.preventDefault(); d.showModal(); h.focus({ preventScroll: true }); } });
-  h.tabIndex = -1; if (!seen()) { d.showModal(); h.focus({ preventScroll: true }); }
+  h.tabIndex = -1; if (!seen() && location.hash !== "#feedback") { d.showModal(); h.focus({ preventScroll: true }); }
 })();

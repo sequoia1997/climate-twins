@@ -323,7 +323,7 @@ function treeSvg(focus, W, H) {
     const fill = h == null ? "var(--chip)" : `hsl(${h} ${leaf ? 62 : 56}% ${leaf ? 72 : 62}%)`, stroke = sel ? "var(--ink)" : h == null ? "var(--line)" : `hsl(${h} 45% 45%)`;
     const txt = (o.lab.length > 3 && textW(o.lab, FONT) > o.w - 14) ? o.lab.slice(0, Math.max(3, Math.floor((o.w - 22) / 6.6))) + "…" : o.lab;
     const attr = leaf ? `data-sp="${esc(o.n.id)}"` : `data-focus="${esc(o.n.key)}"`;
-    const tip = leaf ? `${o.n.name} (${o.n.sci})` : `${fname(o.n.name)}${FRIEND[o.n.name] ? " (" + o.n.name + ")" : ""}, ${(RANK[o.n.rank] || "").toLowerCase()}, ${o.n.n} organisms`;
+    const tip = leaf ? `${o.n.name} (${o.n.sci})` : `${fname(o.n.name)} ${o.n.n} organisms, ${(RANK[o.n.rank] || "").toLowerCase()}${FRIEND[o.n.name] ? ", " + o.n.name : ""}`;   // starts with the words on the button
     svg += `<g class="nd${leaf ? " lf" : ""}${sel ? " sel" : ""}${isFocus ? " fc" : ""}${h == null ? " neu" : ""}" ${attr} role="treeitem" tabindex="0" aria-label="${esc(tip)}" style="--d:${Math.min(i * 16, 300)}ms"><title>${esc(tip)}</title>
       <rect x="${o.x}" y="${o.y - ph / 2}" width="${o.w}" height="${ph}" rx="${ph / 2}" fill="${fill}" stroke="${stroke}" stroke-width="${sel ? 2 : 1}"/>
       <text x="${o.x + 12}" y="${o.y}" dominant-baseline="central">${txt.includes("\u2002") ? esc(txt.split("\u2002")[0]) + `<tspan class="ct">\u2002${esc(txt.split("\u2002")[1])}</tspan>` : esc(txt)}</text></g>`;
@@ -407,7 +407,7 @@ function head() {
   $("lineage-slot").innerHTML = lineage ? `<h3>Where it sits in the tree of life</h3>${lineage}` : "";
   $("reliab").innerHTML = `<dl class="checks"><dt>${esc(T.short.split(": ")[0])}</dt><dd>${esc(T.long)}</dd><dt>Future map</dt><dd>${esc(F.long)}</dd><dt>Records used</dt><dd>${esc(i.kind === "crop" ? "Places where the crop is recorded." : i.range_basis === "native" ? "Records inside the organism\u2019s known native range." : "Every recorded location, including places it has been introduced to.")}</dd></dl><p class="small">${esc(i.wording[0].toUpperCase() + i.wording.slice(1))}.</p>`;
   $("sh-title").textContent = i.name;
-  $("sp-head").querySelectorAll(".photo img").forEach(img => img.addEventListener("error", () => img.closest("figure").remove()));   // no photo: no empty frame
+  $("sp-head").querySelectorAll(".photo img").forEach(img => img.addEventListener("error", () => { if (!img.dataset.retry) { img.dataset.retry = "1"; setTimeout(() => { img.src += "&try=2"; }, 2500); } else { const f = img.closest("figure"); if (f) f.remove(); } }));   // Wikimedia can answer 429: try once more, then show no empty frame
   $("sp-head").querySelectorAll(".zoom").forEach(b => b.addEventListener("click", () => openPhoto(i, im)));
   document.querySelectorAll(".relbtn").forEach(b => b.addEventListener("click", () => { const d = $("learn-det"); d.open = true; if (SHEETAPI && SHEETAPI.on && SHEETAPI.state !== "full") SHEETAPI.set("full"); setTimeout(() => $("reliab").scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }), 60); }));
   $("lineage-slot").querySelectorAll(".lineage .lg").forEach(b => b.addEventListener("click", () => { S.focus = b.dataset.k; const pd = $("pickdet"); if (pd) pd.open = true; renderResults(); if (pd) pd.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }); }));
@@ -463,7 +463,7 @@ function summary() {
   el.innerHTML = `<div class="stats">
       <div class="st s-now"><div class="k">Suitable now</div><div class="v">${fmtA(c.now)}</div><div class="d">1991–2020</div></div>
       <div class="st s-fut"><div class="k">Suitable by ${per}</div><div class="v">${fmtA(c.fut)}</div><div class="d">${esc(sspLabel())}</div></div>
-      <div class="st s-mat"><div class="k">Change</div><div class="v">${ch == null ? "n/a" : sgn(ch) + "%"}</div><div class="d">${ch == null ? "" : sgn(Math.round((c.fut - c.now) / 1e3)) + " k km²"}</div></div></div>
+      <div class="st s-mat"><div class="k">Change</div><div class="v">${ch == null ? "n/a" : sgn(ch) + "%"}</div><div class="d">${ch == null ? "" : (c.fut >= c.now ? "+" : "\u2212") + fmtA(Math.abs(c.fut - c.now))}</div></div></div>
     ${shift}
     <div class="figbar"><h4>Where the suitable climate changes</h4><div class="vt" role="group" aria-label="Figure view"><button type="button" data-v="abs" aria-pressed="${S.figview === "abs"}">Values</button><button type="button" data-v="chg" aria-pressed="${S.figview === "chg"}">Change</button></div></div>
     <div class="v-abs" role="group" aria-label="Suitable area now and by ${per}">${bars([["Now", c.now, "var(--kept)", fmtA(c.now)], [per, c.fut, "var(--ink)", fmtA(c.fut)]], maxA, false)}</div>
@@ -528,7 +528,7 @@ const SW = {
   ctr: `<svg width="28" height="14" aria-hidden="true"><circle cx="5" cy="7" r="4" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M10 7h8" stroke="var(--ink)" stroke-width="2"/><circle cx="23" cy="7" r="4" fill="var(--ink)"/></svg>`
 };
 function legend() {
-  if (!legend.init) { legend.init = 1; $("legend").open = !phone(); }
+  if (!legend.init) { legend.init = 1; $("legend").open = !phone() && innerHeight > 520; }   // folded on phones and short screens
   const per = PERFULL(), k = [];
   if (S.view === "change") k.push([SW.lost, `Lost: suitable now, not by ${per}`], [SW.kept, "Kept: suitable now and later"], [SW.gain, `Gained: suitable by ${per} only`]);
   else k.push([SW.ramp, `${S.view === "now" ? "Now" : "By " + per}: suitability, lower to higher (3 classes)`]);
@@ -572,7 +572,7 @@ function styleShift() {
   map.setPaintProperty("shift-case", "line-color", pan); map.setPaintProperty("shift-line", "line-color", ink);
   map.setPaintProperty("shift-a", "circle-stroke-color", ink); map.setPaintProperty("shift-a", "circle-color", pan); map.setPaintProperty("shift-b", "circle-color", ink); map.setPaintProperty("shift-b", "circle-stroke-color", pan);
 }
-const padFor = () => phone() ? { top: 56, left: 16, right: 16, bottom: Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-h")) || 300) + 24 } : { top: 56, left: 24, right: Math.round((($("panel") || {}).getBoundingClientRect ? $("panel").getBoundingClientRect().width : 0) + 40), bottom: 40 };   // the glass panel floats over the right of the map
+const padFor = () => phone() ? { top: 64, left: 16, right: 16, bottom: Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-h")) || 300) + 24 } : { top: 76, left: Math.round((($("panel") || {}).getBoundingClientRect ? $("panel").getBoundingClientRect().right : 0) + 32), right: 70, bottom: 40 };   // the glass panel floats over the left of the map, the dock over the top
 function update(reload, refit) {
   if (!S.sp || !INFO[S.sp]) return;
   if (!I().ssps.includes(S.ssp)) S.ssp = I().ssps[0];
@@ -624,11 +624,13 @@ async function pick(id) {
 }
 
 /* ------------------------------------------------------------ bottom sheet (phone), as on the main page */
+// The period / emissions / view switches float over the map in a glass dock on wide screens and sit in the sheet on phones.
+function placeDock() { const d = $("dock"), slot = $("dock-slot"), wrap = $("mapwrap"); if (!d || !slot || !wrap) return; if (phone()) { if (d.parentNode !== slot) slot.appendChild(d); } else if (d.parentNode !== wrap) wrap.insertBefore(d, $("legend")); }
 const sheet = (() => {
   const mq = matchMedia("(max-width:820px) and (orientation:portrait)"), as = $("panel"), head = $("sheethead"), root = document.documentElement;
   const H = () => ({ peek: 64, half: Math.round(innerHeight * .46), full: Math.round(innerHeight * .88) });
   let st = "half", drag = null;
-  function set(s) { if (!mq.matches) { root.style.removeProperty("--sheet-h"); as.classList.remove("collapsed"); return; } st = s; root.style.setProperty("--sheet-h", H()[s] + "px"); as.classList.toggle("collapsed", s === "peek"); $("sh-tog").setAttribute("aria-expanded", String(s !== "peek")); }
+  function set(s) { placeDock(); if (!mq.matches) { root.style.removeProperty("--sheet-h"); as.classList.remove("collapsed", "full"); return; } st = s; root.style.setProperty("--sheet-h", H()[s] + "px"); as.classList.toggle("collapsed", s === "peek"); as.classList.toggle("full", s === "full"); $("sh-tog").setAttribute("aria-expanded", String(s !== "peek")); }
   $("sh-tog").addEventListener("click", () => set(st === "peek" ? "half" : "peek"));
   $("grab").addEventListener("click", () => { if (drag && drag.moved) return; set(st === "peek" ? "half" : st === "half" ? "full" : "half"); });
   $("grab").addEventListener("keydown", e => { if (e.key === "ArrowUp") { set(st === "peek" ? "half" : "full"); e.preventDefault(); } if (e.key === "ArrowDown") { set(st === "full" ? "half" : "peek"); e.preventDefault(); } });

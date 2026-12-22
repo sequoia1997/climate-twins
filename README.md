@@ -6,7 +6,7 @@
   points to the place whose climate *today* best matches the climate yours is projected to have around 2050 or 2100, under four emissions
   scenarios. Similarity is measured as sigma dissimilarity (Mahony et al. 2017), the method behind Fitzpatrick & Dunn's 2019 map of 540
   North American cities.
-- **Organisms** ([climatetwins.org/species](https://climatetwins.org/species)): pick one of about 380 plants, animals and fungi from a
+- **Organisms** ([climatetwins.org/species](https://climatetwins.org/species)): pick one of about 380 plants and animals from a
   tree of life, and see where its suitable climate is projected to be lost, kept or gained by 2050 or 2100. Each map comes from a
   statistical model (LightGBM, with a smooth additive model as a cross-check) fitted to real recorded locations, projected with 14 CMIP6 climate
   models.
@@ -38,7 +38,7 @@ The long-form design notes are in `docs/SPECIES_ROADMAP.md`.
    cross-validation, with a second simpler model as a sanity check. Where an independent survey exists (Breeding Bird Survey, US Forest
    Inventory) the model is also tested against it.
 3. **Gate.** An organism is published only if it clears the skill thresholds (`ctw/species/gates.py`); the rest are not shown.
-4. **Project.** Suitability is projected with 14 climate models and four scenarios. Numbers are withheld where most of the future area has
+4. **Project.** Suitability is projected with 14 climate models and two scenarios (SSP2-4.5 and SSP5-8.5). Numbers are withheld where most of the future area has
    a climate unlike anything in the organism's records.
 5. **Publish.** *Publish organisms to R2* (`species-publish.yml`) builds the files and syncs them to R2. Photos come from Wikimedia Commons
    (public domain, CC0, CC BY and CC BY-SA only) and are credited on each page.

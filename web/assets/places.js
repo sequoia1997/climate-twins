@@ -424,7 +424,7 @@ function diffs(c){const t=cur.t,q=cur.ev;const out=[];
 // The date/scenario controls and the caveat sit between the answer and "See the details" once a place is shown (the same
 // order as the Organisms page). They are real nodes with their own listeners, so they are parked back in #ctlhome before
 // the result is redrawn and moved in again afterwards.
-const MOVABLE=["ctlbar","ssp-desc","pcaveat"];
+const MOVABLE=["ssp-desc","pcaveat"];
 function parkControls(){const home=document.getElementById("ctlhome");if(home)for(const id of MOVABLE){const n=document.getElementById(id);if(n&&n.parentNode!==home)home.appendChild(n);}}
 function placeControls(el){const dg=el.querySelector("details.dig");if(dg)for(const id of MOVABLE){const n=document.getElementById(id);if(n)el.insertBefore(n,dg);}}
 function panel(){
@@ -687,7 +687,7 @@ function compareHTML(place,lat,now,fu,an,mlab,mname,feat,tt){
   h+=recentHTML(place,now);if(tt&&tt.sl&&!gwlOn())h+=seaHTML(tt.sl);
   // temperature: stat blocks + range bars on one axis
   const topic=(k,t,sub,vals)=>`<details class="topic" data-k="t-${k}"${op("t-"+k)}><summary><span class="t">${t}<small>${sub}</small></span>${vals.map(v=>`<span class="v">${v}</span>`).join("")}</summary><div class="tb">`;
-  h+=`<div class="glance-h"><span><button type="button" class="linkbtn xall" id="xall" aria-label="Expand or collapse every section below">Expand all</button></span>${S3.map(([k,l])=>`<span><i class="sw ${k}"></i>${k==="s-now"?"Now":k==="s-fut"?(gwlOn()?PL():PER().label):"Match"}</span>`).join("")}</div>`;
+  h+=`<div class="glance-h"><span><button type="button" class="linkbtn xall" id="xall">Expand all</button></span>${S3.map(([k,l])=>`<span><i class="sw ${k}"></i>${k==="s-now"?"Now":k==="s-fut"?(gwlOn()?PL():PER().label):"Match"}</span>`).join("")}</div>`;
   const stat=(f,dl)=>`<div class="stats">${S3.map(([k,l,y,v],i)=>`<div class="st ${k}"><div class="k">${l}</div><div class="v">${f(v)}</div><div class="d">${dl(i,v,y)}</div></div>`).join("")}</div>`;
   h+=topic("temp","Temperature",`${TU}, yearly average`,S3.map((x,i)=>tas(x[3])+(i&&tdel(x[3],now)?`<small>${tdel(x[3],now)}</small>`:"")));
   let lo=Infinity,hi=-Infinity;for(const[, , ,v]of S3)for(let i=0;i<8;i++){lo=Math.min(lo,C(v[i]));hi=Math.max(hi,C(v[i]));}
@@ -770,10 +770,11 @@ function legend(){const el=document.getElementById("legend");if(!el)return;
   rows.push(["blank","No colour: over 8σ"]);
   el.innerHTML=`<div class="lg-title">How alike to ${esc(tt.n)}, ${PL()} (σ)${info}</div>${bar(7,BOUNDS.slice(0,8))}`+key(rows);}
 function refresh(){gwlSync();{const mp=document.getElementById("mper"),ms=document.getElementById("mssp");if(mp){mp.value=S.per;ms.value=S.ssp;}document.querySelectorAll(".pk-per").forEach(x=>x.value=S.per);document.querySelectorAll(".pk-ssp").forEach(x=>x.value=S.ssp);}S.cmp=0;S.gsel=-1;hideTip();compute();panel();legend();updateMapLayers();draw();}
-(()=>{const as=document.querySelector("aside"),bar=()=>document.getElementById("ctlbar");if(as)as.addEventListener("scroll",()=>{const b=bar();if(b)b.classList.toggle("stuck",as.scrollTop>(b.offsetTop-30));},{passive:true});})();
-// Width the floating glass panel covers on the right of the map (desktop), so centring and fitting use the visible part.
-function deskRight(){const a=document.querySelector("aside");return document.documentElement.classList.contains("panel-hidden")||!a?0:Math.round(a.getBoundingClientRect().width+28);}
-function deskPad(){if(typeof map!=="undefined"&&map&&map.setPadding&&!matchMedia("(max-width:820px) and (orientation:portrait)").matches)map.setPadding({top:0,left:0,bottom:0,right:deskRight()});}
+// Wide screens: the glass panel floats over the left of the map, the scenario dock over the bottom and the map buttons down the
+// right, so centring and fitting use the open part of the map.
+function deskLeft(){const a=document.querySelector("aside");return document.documentElement.classList.contains("panel-hidden")||!a?0:Math.round(a.getBoundingClientRect().right+8);}
+const DESKPAD=()=>({top:0,left:deskLeft(),bottom:64,right:54});
+function deskPad(){if(typeof map!=="undefined"&&map&&map.setPadding&&!matchMedia("(max-width:820px) and (orientation:portrait)").matches)map.setPadding(DESKPAD());}
 const SIDE=(()=>{const root=document.documentElement,btn=document.getElementById("sidetog");
   const set=h=>{root.classList.toggle("panel-hidden",h);const t=h?"Show the panel":"Hide the panel";
     btn.setAttribute("aria-expanded",String(!h));btn.setAttribute("aria-label",t);btn.title=t;
@@ -783,7 +784,7 @@ const SIDE=(()=>{const root=document.documentElement,btn=document.getElementById
 const SHEET=(()=>{const mq=matchMedia("(max-width:820px) and (orientation:portrait)"),as=document.querySelector("aside"),hd=document.getElementById("sheethead"),g=document.getElementById("grab"),tog=document.getElementById("sh-tog"),root=document.documentElement;
   let state="peek",last="peek",drag=null;
   const H=()=>{const vh=innerHeight;return{hidden:Math.round(hd.getBoundingClientRect().height)+2,peek:Math.round(Math.min(300,Math.max(230,vh*0.34))),half:Math.round(vh*0.6),full:Math.round(vh-48)};};
-  const pad=h=>{if(typeof map!=="undefined"&&map&&map.setPadding)map.setPadding({top:0,left:0,right:mq.matches?0:deskRight(),bottom:mq.matches?h:0});};
+  const pad=h=>{if(typeof map!=="undefined"&&map&&map.setPadding)map.setPadding(mq.matches?{top:0,left:0,right:0,bottom:h}:DESKPAD());};
   function set(st){if(!mq.matches)return;if(st!=="hidden")last=st;state=st;const h=H()[st];root.style.setProperty("--sheet-h",h+"px");pad(h);
     as.classList.toggle("full",st==="full");as.classList.toggle("collapsed",st==="hidden");root.classList.toggle("sheet-hidden",st==="hidden");
     if(st==="hidden")as.scrollTop=0;
@@ -895,7 +896,7 @@ function centerOn(lon,lat){map.easeTo({center:[lon,lat],duration:RM?0:500});}
 // ---------- controls
 function segs(){
   document.getElementById("dver").textContent=`Data version ${D.data_version}. Climate models: CMIP6. Baseline: 1991–2020.`;
-  const pe=document.getElementById("per");D.periods.forEach((q,i)=>{const b=document.createElement("button");b.textContent="Around "+q.label;b.title=q.years;b.setAttribute("aria-label",`${q.label} (${q.years})`);b.setAttribute("aria-pressed",i===S.per);b.onclick=()=>{S.per=i;[...pe.children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));refresh();};pe.appendChild(b);});
+  const pe=document.getElementById("per");D.periods.forEach((q,i)=>{const b=document.createElement("button");b.textContent="Around "+q.label;b.title=q.years;b.setAttribute("aria-label",`Around ${q.label} (${q.years})`);b.setAttribute("aria-pressed",i===S.per);b.onclick=()=>{S.per=i;[...pe.children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));refresh();};pe.appendChild(b);});
   const s=document.getElementById("ssp");D.ssps.forEach((n,i)=>{const b=document.createElement("button");b.textContent=sspName(n);b.title=n;b.setAttribute("aria-pressed",i===S.ssp);b.onclick=()=>{S.ssp=i;[...s.children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));document.getElementById("ssp-desc").textContent=SSP_DESC[i];refresh();};s.appendChild(b);});
   document.getElementById("ssp-desc").textContent=SSP_DESC[S.ssp];
   gwlInit();
