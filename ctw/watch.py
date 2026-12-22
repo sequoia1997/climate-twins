@@ -83,7 +83,7 @@ def hosts(cfg) -> list[str]:
         "GeoNames": s["geonames"],
         "Natural Earth": s["natural_earth"],
         "IPCC AR6 sea level (Zenodo)": s["sealevel_zip"],
-        "CHIRPS": CHIRPS_URL.format(y=y, m=1),
+        "CHIRPS (only read for added places)": CHIRPS_URL.format(y=y, m=1),
         "CHELSA": CHELSA_URL.format(v="tasmax", m=1),
         "NEX-GDDP-CMIP6": BUCKET + "index.html",
         "ERA5 (WeatherBench2)": f"https://storage.googleapis.com/{STORE}/.zmetadata",

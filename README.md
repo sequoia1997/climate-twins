@@ -68,7 +68,8 @@ matches, checks the result and opens a pull request labelled **routine** or **ne
 One source is kept here instead of downloaded: the 1991-2020 TerraClimate 1.0 averages every match starts from
 (`data/baseline_v10.npz`), because their server is gone and version 1.1 is further from weather stations. Version 1.1
 supplies only the change in the most recent ten years. Places added later also read the `basem_*` files of the
-`species-pilot-data` release, so keep that release. Details: `docs/baseline-archive/README.md`.
+`species-pilot-data` release, so keep that release. The CHIRPS
+precipitation used as an independent check is kept too (`data/chirps_v2.npz`). Details: `docs/baseline-archive/README.md`.
 
 Nothing reaches the live site until you merge.
 

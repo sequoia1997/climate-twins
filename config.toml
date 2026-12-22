@@ -18,6 +18,9 @@ years = [1991, 2020]            # present-day normals; switch to [2001, 2030] on
 # The final edition of TerraClimate v1.0 for those years, kept here because its server is gone and v1.1 is further from weather
 # stations (ctw/archive.py, docs/baseline-archive). "" = take the whole baseline from [sources] terraclimate instead.
 archive = "data/baseline_v10.npz"
+# CHIRPS monthly precipitation 1990-2020 at the places, for the independent check: fixed years, so the server is only needed for
+# places added since (ctw/baselines.py). "" = download everything.
+chirps = "data/chirps_v2.npz"
 
 [periods]
 keys = ["2050", "2100"]

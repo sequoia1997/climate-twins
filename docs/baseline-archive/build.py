@@ -1,8 +1,9 @@
-"""How data/baseline_v10.npz was made (December 2026; not part of the yearly rebuild).
+"""How data/baseline_v10.npz and data/chirps_v2.npz were made (December 2026; not part of the yearly rebuild).
 See README.md in this folder. Usage, from the repository root at the release whose site/data is given:
   python docs/baseline-archive/build.py humidity OUT                      monthly vapour pressure pattern, 1024 x 1024 blocks
   python docs/baseline-archive/build.py tiles BASEM HUMIDITY SITE OUT     working files: all four variables on the native grid
   python docs/baseline-archive/build.py archive SITE TILES OUT.npz        the file the rebuild reads
+  python docs/baseline-archive/build.py chirps PARTS OUT.npz              CHIRPS totals, joined from the parts of `python -m ctw chirps`
 BASEM: folder with the basem_rRcC.npz files of the species-pilot-data release. SITE: a site/data folder (release 2026-10-01)."""
 import gzip, json, sys, time, urllib.request
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
@@ -212,5 +213,16 @@ def archive(site, tiledir, out):
     print("written", out, round(Path(out).stat().st_size / 1e6, 1), "MB")
 
 
+def chirps(parts, out):
+    T = C.targets()
+    ps = sorted((C.load(f) for f in Path(parts).glob("part*.npz")), key=lambda p: p["years"][0])
+    assert all(p["labels"].tolist() == T.label.tolist() for p in ps)
+    years, s = np.concatenate([p["years"] for p in ps]), np.concatenate([p["series"] for p in ps], 1)
+    some = np.isfinite(s).any((1, 2))
+    assert (np.diff(years) == 1).all() and np.isfinite(s[some]).all()                 # no missing year or month
+    np.savez_compressed(out, lat=T.lat.values, lon=T.lon.values, years=years, series=s)
+    print("written", out, f"{years[0]}-{years[-1]}, {some.sum()} of {len(T)} places have data,", round(Path(out).stat().st_size / 1e6, 1), "MB")
+
+
 if __name__ == "__main__":
-    {"humidity": humidity, "tiles": tiles, "archive": archive}[sys.argv[1]](*sys.argv[2:])
+    {"chirps": chirps, "humidity": humidity, "tiles": tiles, "archive": archive}[sys.argv[1]](*sys.argv[2:])

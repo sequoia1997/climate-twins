@@ -108,6 +108,72 @@ def test_chirps_vectors_no_years_is_nan():
     assert np.isnan(v).all()
 
 
+def test_chirps_vectors_need_most_of_the_years():
+    C.use_extras([])
+    years = np.arange(1990, 2021)
+    s = np.full((2, len(years), 12), 30.0)
+    s[1, 12:] = np.nan                                                # one place lacks the later parts
+    v = BL.chirps_vectors(years, s, 1991, 2020)
+    assert np.allclose(v[0, 8:12], 90.0) and np.isnan(v[1]).all()
+
+
+def no_server(*a, **k):
+    raise RuntimeError("server down")
+
+
+@pytest.fixture()
+def chirps_run(monkeypatch, tmp_path):
+    """run(cfg, targets) -> the series of 1996-2000, written to a scratch folder."""
+    def work(*p):
+        q = tmp_path.joinpath(*p)
+        q.parent.mkdir(parents=True, exist_ok=True)
+        return q
+    monkeypatch.setattr(C, "work", work)
+    monkeypatch.setattr(C, "SMOKE", False)
+    monkeypatch.delenv("CTW_CHIRPS_YEARS", raising=False)
+
+    def run(cfg, T):
+        monkeypatch.setattr(C, "targets", lambda: T)
+        return BL.run_chirps(1, 6, cfg)
+    return run
+
+
+def test_saved_chirps_serves_every_place_without_the_server(monkeypatch, chirps_run):
+    T = C.targets()
+    monkeypatch.setattr(C, "download", no_server)
+    s, ys = chirps_run(C.config(), T)
+    assert ys == [1996, 1997, 1998, 1999, 2000] and s.shape == (len(T), 5, 12)
+    dry = ~np.isfinite(s).any((1, 2))
+    assert (np.abs(T.lat.values[dry]) > 45).mean() > 0.9 and dry.sum() < 0.1 * len(T)       # CHIRPS stops at 50 degrees
+    assert np.isfinite(s[~dry]).all()
+
+
+def test_only_added_places_are_downloaded(monkeypatch, chirps_run):
+    T = C.targets().iloc[:6].copy()
+    want, _ = chirps_run(C.config(), T)
+    T.loc[T.index[2], "lat"] += 0.5                                   # as if it had been added since
+    asked = []
+
+    def month(y, m, lat, lon, tmp, tries):
+        asked.append((len(lat), tries))
+        return np.full(len(lat), 100.0 * (y - 1996) + m, "float32")
+    monkeypatch.setattr(BL, "_chirps_month", month)
+    s, _ = chirps_run(C.config(), T)
+    keep = [0, 1, 3, 4, 5]
+    assert set(asked) == {(1, 4)} and np.array_equal(s[keep], want[keep]) and s[2, 3, 6] == 307
+
+
+def test_a_server_that_is_down_costs_only_the_added_place(monkeypatch, chirps_run):
+    T = C.targets().iloc[:6].copy()
+    T.loc[T.index[2], "lat"] += 0.5
+    monkeypatch.setattr(C, "download", no_server)
+    s, _ = chirps_run(C.config(), T)
+    assert np.isnan(s[2]).all() and np.isfinite(s[[0, 1, 3, 4, 5]]).all()
+    cfg = C.config(); cfg["baseline"]["chirps"] = ""                  # nothing saved: the step has to fail
+    with pytest.raises(RuntimeError):
+        chirps_run(cfg, T)
+
+
 def test_chelsa_vectors_and_units():
     C.use_extras([])
     d = {"tmax": np.full((2, 12), 20.0), "tmin": np.full((2, 12), 10.0), "ppt": np.full((2, 12), 50.0)}

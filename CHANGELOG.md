@@ -9,6 +9,7 @@ Changes to Climate Twins, newest first. Data updates are added automatically eac
 - **The climate data behind Places can be rebuilt again.** The server for TerraClimate 1.0, the dataset that describes today's climate, has gone. The 1991–2020 averages this site uses are now kept with its code, so yearly updates and newly requested places no longer depend on it.
 - **Climate twins stay put, almost without exception.** The newer TerraClimate 1.1 was tested against thousands of weather stations. It was further off for temperature and precipitation, so it does not replace today's climate. Rebuilding from the saved averages moved 29 of 2,386 twins in the default view, each to a place that matches equally well.
 - **"Already happening" now uses TerraClimate 1.1** for how much each place has changed in the last ten years, so it can keep up with each new year. Some of these figures shift slightly.
+- **The rainfall double-check is kept too.** The server for CHIRPS, the separate dataset that checks precipitation, does not always answer. Its 1990–2020 totals are now saved with the code as well. No figure on the site changes.
 - **How it works** explains why there are two versions, with the station test and full citations. Two out-of-date figures in its list of checks are corrected.
 
 ## 22 December 2026: lighter, clearer glass

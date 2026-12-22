@@ -8,7 +8,8 @@ Sources (era5.py holds the first; this module holds the rest and the generalised
 CHIRPS is fetched one monthly GeoTIFF at a time (chirps-v2.0.YYYY.MM.tif.gz, ~14 MB): downloaded, sampled at every place,
 deleted. The gzip stream cannot be read in windows, so a partial read would still pull the whole file. The job is split
 into parts of consecutive years (one Actions job each): work/chirps/part{i}.npz holds series (NT, ny, 12) of monthly
-precipitation (mm) at every place.
+precipitation (mm) at every place. The years are fixed, so the series of the places known in December 2026 are kept in
+data/chirps_v2.npz (config [baseline] chirps); only places added since are downloaded.
 
 CHELSA is fetched one climatology file at a time (36 files: tasmax, tasmin, pr x 12 months), each sampled at every place
 and deleted; one job per variable writes work/chelsa/{var}.npz with normal (NT, 12). CHELSA covers 1981-2010, not
@@ -111,11 +112,28 @@ def split_years(ys, part, of):
     return [int(y) for y in np.array_split(np.array(ys), of)[part]]
 
 
-def _chirps_month(y, m, lat, lon, tmp):
+def saved_chirps(cfg, T, ys):
+    """(series (NT, len(ys), 12), known (NT,)) from the file kept with the code: NaN and False for places added since, and for
+    all of them when the file is switched off or lacks one of the years."""
+    series, known = np.full((len(T), len(ys), 12), np.nan, "float32"), np.zeros(len(T), bool)
+    path = cfg["baseline"].get("chirps")
+    if path:
+        from .archive import key as place_key
+        z = C.load(C.ROOT / path)
+        at = {int(y): i for i, y in enumerate(z["years"])}
+        if all(y in at for y in ys):
+            where = {k: i for i, k in enumerate(place_key(z["lat"], z["lon"]))}
+            row = np.array([where.get(k, -1) for k in place_key(T.lat.values, T.lon.values)])
+            known = row >= 0
+            series[known] = z["series"][row[known]][:, [at[y] for y in ys]]
+    return series, known
+
+
+def _chirps_month(y, m, lat, lon, tmp, tries):
     import rasterio
     from rasterio.io import MemoryFile
     dest = tmp / f"chirps-v2.0.{y}.{m:02d}.tif.gz"
-    C.download(CHIRPS_URL.format(y=y, m=m), dest)
+    C.download(CHIRPS_URL.format(y=y, m=m), dest, tries=tries)
     with gzip.open(dest, "rb") as fh:
         data = fh.read()
     dest.unlink(missing_ok=True)
@@ -130,21 +148,41 @@ def run_chirps(part=0, of=1, cfg=None):
     if not ys:                                        # smoke runs use fewer years than parts
         C.log.info("chirps part %d: no years", part)
         return None, ys
-    lat, lon = T.lat.values, T.lon.values
-    tmp = C.work("chirps", "tmp", f"part{part}", "x").parent
-    series = np.full((len(T), len(ys), 12), np.nan, "float32")
     t0 = time.time()
-    jobs = [(yi, m) for yi in range(len(ys)) for m in range(1, 13)]
-    with ThreadPoolExecutor(int(os.environ.get("CTW_CHIRPS_THREADS", 6))) as pool:
-        futs = [(yi, m, pool.submit(_chirps_month, ys[yi], m, lat, lon, tmp)) for yi, m in jobs]
-        for n, (yi, m, f) in enumerate(futs):
-            series[:, yi, m - 1] = f.result()
-            if m == 12:
-                C.log.info("chirps %d done (%d/%d files) %.0fs", ys[yi], n + 1, len(jobs), time.time() - t0)
+    series, known = saved_chirps(cfg, T, ys)
+    new = np.flatnonzero(~known)
+    C.log.info("chirps part %d: %d places from the saved file, %d to download", part, known.sum(), len(new))
+    if len(new):
+        try:
+            series[new] = download_chirps(ys, T.lat.values[new], T.lon.values[new], C.work("chirps", "tmp", f"part{part}", "x").parent,
+                                          tries=4 if known.any() else 8)
+        except Exception as e:  # noqa: BLE001 - a server that is down must not cost the saved places their check
+            if not known.any():
+                raise
+            C.log.warning("chirps part %d: no data for the %d places added since (%s)", part, len(new), e)
     C.save(C.work("chirps", f"part{part}.npz"), years=np.array(ys), series=series, labels=T.label.values.astype(str))
     C.log.info("chirps part %d written: years %d-%d, %.0fs, %d of %d places have data", part, ys[0], ys[-1], time.time() - t0,
                int(np.isfinite(series).any((1, 2)).sum()), len(T))
     return series, ys
+
+
+def download_chirps(ys, lat, lon, tmp, tries=8):
+    """Monthly precipitation (n, len(ys), 12) read from the CHIRPS files. The first file that cannot be had ends it: the files
+    still waiting are dropped instead of being tried one after the other."""
+    out = np.full((len(lat), len(ys), 12), np.nan, "float32")
+    t0 = time.time()
+    jobs = [(yi, m) for yi in range(len(ys)) for m in range(1, 13)]
+    with ThreadPoolExecutor(int(os.environ.get("CTW_CHIRPS_THREADS", 6))) as pool:
+        futs = [(yi, m, pool.submit(_chirps_month, ys[yi], m, lat, lon, tmp, tries)) for yi, m in jobs]
+        try:
+            for n, (yi, m, f) in enumerate(futs):
+                out[:, yi, m - 1] = f.result()
+                if m == 12:
+                    C.log.info("chirps %d done (%d/%d files) %.0fs", ys[yi], n + 1, len(jobs), time.time() - t0)
+        except Exception:
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
+    return out
 
 
 def load_chirps(T=None):
@@ -177,13 +215,15 @@ def seasonal_ppt(series, years, ys):
 
 
 def chirps_vectors(years, series, b0, b1):
-    """(NT, nvx) baseline: seasonal precipitation (mean over b0..b1) in the four precipitation columns, NaN elsewhere."""
+    """(NT, nvx) baseline: seasonal precipitation (mean over b0..b1) in the four precipitation columns, NaN elsewhere and for
+    places with fewer than two thirds of the years (a part that could not be downloaded)."""
     ys = [y for y in range(b0, b1 + 1) if y in set(np.asarray(years).tolist()) and (y - 1) in set(np.asarray(years).tolist())]
     out = np.full((series.shape[0], C.nvx()), np.nan)
     if ys:
         with np.errstate(all="ignore"), __import__("warnings").catch_warnings():
             __import__("warnings").simplefilter("ignore")
-            out[:, C.PPT] = np.nanmean(seasonal_ppt(series, years, ys), 1)
+            s = seasonal_ppt(series, years, ys)
+            out[:, C.PPT] = np.where(np.isfinite(s).sum(1) >= 2 / 3 * len(ys), np.nanmean(s, 1), np.nan)
     return out
 
 

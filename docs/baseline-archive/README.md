@@ -26,6 +26,11 @@ Version 1.0 starts from maps drawn partly from station records, which helps it i
 - `basem_r0c0.npz` to `basem_r3c3.npz`, in the `species-pilot-data` release (also used by the Organisms side): temperature and
   precipitation averages for every land pixel at 1/24 degree. The rebuild downloads the one or two it needs when a place has
   been added. **Keep that release.**
+- `data/chirps_v2.npz`: monthly CHIRPS v2.0 precipitation for 1990-2020 at every place (Funk et al. 2015,
+  [doi:10.1038/sdata.2015.66](https://doi.org/10.1038/sdata.2015.66); public domain), downloaded on 22 December 2026. It is not
+  part of the baseline: it is the independent check on precipitation. Its server did not answer the monthly check in December
+  2026 and stopped partway through a test rebuild, and the years are fixed, so the rebuild downloads CHIRPS only for places
+  added since.
 
 ## Where each part came from
 
